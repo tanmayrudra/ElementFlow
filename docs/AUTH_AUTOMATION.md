@@ -102,10 +102,28 @@ Run against `http://localhost:3000` in the built-in browser. Light checks only (
 | `/login` | No horizontal scroll. Header on one row. Form 343 px wide. | No horizontal scroll. Form 384 px wide, centred. | No horizontal scroll. Form 384 px wide, centred. |
 | `/register` | No horizontal scroll. Submit button ends at y=566 of 812. | Not checked. | Not checked. |
 
-Findings against the pass criteria:
+Findings against the pass criteria (first run, before fixes):
 
-- **Input font size is 14px** on mobile, below the 16px target. iOS Safari will zoom on focus. Fix: `text-base md:text-sm` on the `Input` component.
-- **Buttons and toggle are 36px tall** on mobile, below the 40px target. The password toggle is 40 × 36 px. Fix: raise the mobile height on `Button`, `Input` and the toggle.
+- **Input font size was 14px** on mobile, below the 16px target.
+- **Buttons and toggle were 36px tall** on mobile, below the 40px target.
+
+Fixed in the auth form and public header only (`touchInput` in `auth-form.tsx`, `h-10 md:h-9` on the header links). The shared `Input` and `Button` components are unchanged.
+
+Re-run after the fix:
+
+| Check | 375 px | 768 px | 1440 px |
+| --- | --- | --- | --- |
+| Input font size | 16px | 14px (unchanged) | 14px (unchanged) |
+| Input and submit height | 44px | 36px | 36px |
+| Password toggle | 44 × 44 px | 40 × 36 px | 40 × 36 px |
+| Header links | 40px | 36px | 36px |
+| Horizontal scroll | none | none | none |
+
+Login error state at 375 px: the inline alert reads "Email or password is incorrect.", wraps inside the card, and the toast also shows.
+
+`/register` at 768 px and 1440 px: no horizontal scroll, form 384 px wide and centred.
+
+Not yet checked: the register error state (409 for an existing email). It needs an existing account, so it was left out of this run.
 
 ## Known gaps
 

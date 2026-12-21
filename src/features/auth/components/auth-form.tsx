@@ -8,6 +8,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/components/ui/toast";
 
+/*
+ * Mobile: 16px text (stops iOS Safari zooming on focus) and a 44px tap height.
+ * Desktop keeps the compact 14px / 36px density.
+ */
+const touchInput = "h-11 text-base md:h-9 md:text-sm";
+
 type AuthFormProps = {
   mode: "login" | "register";
   /** Where to go after success. Already checked to be a same-site path. */
@@ -75,7 +81,14 @@ export function AuthForm({ mode, next }: AuthFormProps) {
       {isRegister ? (
         <div className="space-y-2">
           <Label htmlFor="name">Full name</Label>
-          <Input id="name" name="name" autoComplete="name" required maxLength={80} />
+          <Input
+            id="name"
+            name="name"
+            autoComplete="name"
+            required
+            maxLength={80}
+            className={touchInput}
+          />
         </div>
       ) : null}
       <div className="space-y-2">
@@ -87,6 +100,7 @@ export function AuthForm({ mode, next }: AuthFormProps) {
           autoComplete="email"
           required
           maxLength={254}
+          className={touchInput}
         />
       </div>
       <div className="space-y-2">
@@ -100,7 +114,7 @@ export function AuthForm({ mode, next }: AuthFormProps) {
             required
             minLength={8}
             maxLength={128}
-            className="pr-10"
+            className={`pr-11 ${touchInput}`}
           />
           <button
             type="button"
@@ -108,7 +122,7 @@ export function AuthForm({ mode, next }: AuthFormProps) {
             aria-label={showPassword ? "Hide password" : "Show password"}
             aria-controls="password"
             title={showPassword ? "Hide password" : "Show password"}
-            className="absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-r-md text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary"
+            className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-md md:w-10 text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary"
           >
             {showPassword ? (
               <EyeOff className="size-4" aria-hidden="true" />
@@ -129,7 +143,7 @@ export function AuthForm({ mode, next }: AuthFormProps) {
           {error}
         </p>
       ) : null}
-      <Button type="submit" className="w-full" disabled={pending}>
+      <Button type="submit" className="h-11 w-full md:h-9" disabled={pending}>
         {pending
           ? isRegister
             ? "Creating account…"
