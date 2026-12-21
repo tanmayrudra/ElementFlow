@@ -268,6 +268,19 @@ Keep an evaluation set of 20 to 30 past tasks with known good outcomes. Run it b
 4. **Expand to frontend use cases** (F1, F4) once the pilot meets its targets for two weeks.
 5. **Add cross-cutting flows** (X1) last, since they depend on every other piece.
 
+### Implementation status
+
+| Rollout step | Code | Status |
+| --- | --- | --- |
+| 2. Deterministic checks and envelope | `src/services/agents/envelope.ts`, `checks.ts`, `roster.ts` | Done. Schema, scope, path and read-only rules, and the ordered check runner, with tests in `tests/unit/agents.test.ts`. |
+| Guardrail: 3-attempt repair loop and token budget | `src/services/agents/repair.ts` | Done. The builder is injected, so no model call is needed to test it. Tests in `tests/unit/agents-repair.test.ts`. |
+| Guardrail: static unsafe-code scan | `src/services/agents/guardrails.ts` | Done for `eval`, `new Function`, raw HTML and string timers. Line-based, so it flags candidates for the reviewer rather than proving safety. |
+| 1. Pilot (B1 or Q1) | Not started | Needs a model-backed builder and a reviewer, which do not exist yet. |
+| 3 to 5. Reviewer, frontend and cross-cutting flows | Not started | Depend on the pilot. |
+| Section 8 metrics and evaluation set | Not started | No task history exists yet to measure. |
+
+Not yet covered by code: the "tests weakened to pass" guardrail, path allowlists beyond the envelope's scope check, and the human approval gate.
+
 ## 10. Relation to this repository
 
 - The existing AI builder ([AI_BUILDER.md](AI_BUILDER.md)) already follows the pattern in sections 3 and 4 for component generation: a provider call, Zod validation, and a repair loop with at most 3 attempts.
