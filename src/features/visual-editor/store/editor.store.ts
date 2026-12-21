@@ -23,6 +23,7 @@ import {
 import { createNode } from "@/core/editor/node-factory";
 import {
   TreeOperationError,
+  cloneSubtree,
   duplicateNode as duplicateTreeNode,
   findNode,
   findParent,
@@ -32,6 +33,7 @@ import {
 } from "@/core/editor/tree-operations";
 import type { Breakpoint } from "@/core/schema/breakpoint";
 import type { ComponentDocument } from "@/core/schema/component.schema";
+import type { ComponentNode } from "@/core/schema/node.schema";
 import { NODE_DEFINITIONS, type NodeType } from "@/core/schema/node-types";
 import {
   isElementAllowed,
@@ -80,6 +82,8 @@ export interface EditorState {
   selectedNodeId: string | null;
   hoveredNodeId: string | null;
   breakpoint: Breakpoint;
+  /** Last element copied in this session. Not saved, not part of undo history. */
+  clipboard: ComponentNode | null;
 
   activeDrag: ActiveDrag | null;
   dropIndicator: DropIndicator | null;
@@ -100,6 +104,10 @@ export interface EditorActions {
   updateNode(id: string, change: NodeChange): ActionResult;
   removeNode(id: string): ActionResult;
   duplicateNode(id: string): ActionResult;
+  /** Remember an element (and its subtree) for pasting. The root cannot be copied. */
+  copyNode(id: string): ActionResult;
+  /** Paste the copied element as the next sibling of `anchorId` (or last child of the root). */
+  pasteNode(anchorId: string): ActionResult;
   moveNode(id: string, placement: Placement): ActionResult;
   moveNodeBy(id: string, delta: -1 | 1): ActionResult;
   /** Apply a validated AI patch to the current document as one undoable step. */
@@ -187,6 +195,7 @@ export function createEditorStore(
       selectedNodeId: null,
       hoveredNodeId: null,
       breakpoint: "desktop",
+      clipboard: null,
       activeDrag: null,
       dropIndicator: null,
 
@@ -310,6 +319,40 @@ export function createEditorStore(
         } catch (error) {
           return toError(error);
         }
+      },
+
+      copyNode: (id) => {
+        const { history } = get();
+        if (id === history.present.root.id)
+          return FAILED("The root element cannot be copied.");
+        const node = findNode(history.present.root, id);
+        if (!node) return FAILED("That element no longer exists.");
+        set({ clipboard: structuredClone(node) });
+        return { ok: true, nodeId: id };
+      },
+
+      pasteNode: (anchorId) => {
+        const { history, clipboard } = get();
+        if (!clipboard) return FAILED("Nothing has been copied yet.");
+        const root = history.present.root;
+        // A root anchor has no siblings, so the copy goes in as its last child.
+        const target =
+          resolveAfterPlacement(root, anchorId) ??
+          { parentId: root.id, index: root.children.length };
+        const copy = cloneSubtree(root, clipboard);
+        try {
+          const next = insertTreeNode(root, target.parentId, copy, target.index);
+          const refusal = refuseProElements(get().plan, root, next);
+          if (refusal) return refusal;
+          commit({ ...history.present, root: next });
+        } catch (error) {
+          return toError(error);
+        }
+        set({
+          selectedNodeId: copy.id,
+          history: breakCoalescing(get().history),
+        });
+        return { ok: true, nodeId: copy.id };
       },
 
       moveNode: (id, placement) => {

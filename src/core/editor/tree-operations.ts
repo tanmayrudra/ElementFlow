@@ -276,6 +276,26 @@ export function setNodeStyles(
   });
 }
 
+/**
+ * A detached copy of `node` and its subtree, with fresh ids that do not clash
+ * with anything already in `root`. Paste uses this so a copy never shares ids
+ * with the element it came from.
+ */
+export function cloneSubtree(
+  root: ComponentNode,
+  node: ComponentNode,
+  newId: () => string = createNodeId,
+): ComponentNode {
+  const taken = collectIds(root);
+  const uniqueId = () => {
+    let candidate = newId();
+    while (taken.has(candidate)) candidate = newId();
+    taken.add(candidate);
+    return candidate;
+  };
+  return cloneWithNewIds(node, uniqueId);
+}
+
 /** Clone a node (and its subtree, with new ids) directly after the original. */
 export function duplicateNode(
   root: ComponentNode,

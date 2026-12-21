@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type MouseEvent as ReactMouseEvent,
+} from "react";
 import { ComponentRenderer } from "@/core/renderer/component-renderer";
 import { hitTestSurface } from "../canvas/hit-test";
 import {
@@ -9,6 +15,7 @@ import {
 } from "../store/editor-store-context";
 import { selectDocument } from "../store/editor.store";
 import { AddAfterLayer } from "./add-after-layer";
+import { CanvasContextMenu, type CanvasMenuTarget } from "./canvas-context-menu";
 import { HoverOutline, SelectionOverlay } from "./selection-overlay";
 
 /**
@@ -43,6 +50,8 @@ export function EditorCanvas() {
   const hydrated = useEditorStore((s) => s.hydrated);
   const scrollRef = useRef<HTMLDivElement>(null);
   const [available, setAvailable] = useState<number | null>(null);
+  const [menu, setMenu] = useState<CanvasMenuTarget | null>(null);
+  const closeMenu = useCallback(() => setMenu(null), []);
 
   const width = document.breakpoints[breakpoint];
   // Render the frame at its real breakpoint width and shrink it to fit, so
@@ -101,6 +110,14 @@ export function EditorCanvas() {
           store.getState().hoverNode(hit?.id ?? null);
         }}
         onPointerLeave={() => store.getState().hoverNode(null)}
+        onContextMenu={(event) => {
+          // Right-clicking an element selects it and opens its actions.
+          const hit = hitTestSurface("canvas", event.clientX, event.clientY);
+          if (!hit) return;
+          event.preventDefault();
+          store.getState().selectNode(hit.id);
+          setMenu({ x: event.clientX, y: event.clientY, nodeId: hit.id });
+        }}
       >
         {hydrated ? (
           <div className="pointer-events-none">
@@ -122,6 +139,13 @@ export function EditorCanvas() {
           <SelectionOverlay containerRef={scrollRef} />
           <AddAfterLayer containerRef={scrollRef} />
         </>
+      ) : null}
+      {menu ? (
+        <CanvasContextMenu
+          key={`${menu.nodeId}:${menu.x}:${menu.y}`}
+          {...menu}
+          onClose={closeMenu}
+        />
       ) : null}
     </div>
   );
