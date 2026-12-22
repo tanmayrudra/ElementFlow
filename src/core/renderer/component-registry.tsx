@@ -143,16 +143,28 @@ export const COMPONENT_REGISTRY: Readonly<Record<NodeType, NodeRenderer>> = {
     </p>
   ),
 
-  button: ({ node, props, style, interactive }) => (
-    <button
-      {...dataAttrs(node)}
-      type="button"
-      style={style}
-      tabIndex={interactive ? undefined : -1}
-    >
-      {String(props.label)}
-    </button>
-  ),
+  button: ({ node, props, style, interactive }) => {
+    const IconComponent =
+      typeof props.icon === "string" ? ICONS[props.icon as IconName] : undefined;
+    const label = String(props.label);
+    // The icon matches the text size (1em) and is decorative: the label names the button.
+    const icon = IconComponent ? (
+      <IconComponent aria-hidden="true" size="1em" />
+    ) : null;
+    const iconAtEnd = props.iconPosition === "end";
+    return (
+      <button
+        {...dataAttrs(node)}
+        type="button"
+        style={style}
+        tabIndex={interactive ? undefined : -1}
+      >
+        {icon && !iconAtEnd ? icon : null}
+        {label}
+        {icon && iconAtEnd ? icon : null}
+      </button>
+    );
+  },
 
   link: ({ node, props, style, interactive }) => {
     const href = String(props.href);

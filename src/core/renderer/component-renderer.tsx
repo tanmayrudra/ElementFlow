@@ -1,6 +1,7 @@
 import type { ReactElement } from "react";
 import type { Breakpoint } from "../schema/breakpoint";
 import type { ComponentDocument } from "../schema/component.schema";
+import { withButtonIconLayout } from "../schema/button-icon";
 import type { ComponentNode } from "../schema/node.schema";
 import { NODE_DEFINITIONS, isNodeType } from "../schema/node-types";
 import type { DesignTokens } from "../schema/tokens.schema";
@@ -46,7 +47,7 @@ function RenderNode({
   return render({
     node,
     props: resolveProps(node),
-    style: resolveNodeStyle(node, ctx.breakpoint, ctx.tokens),
+    style: resolveNodeStyle(withButtonIconLayout(node), ctx.breakpoint, ctx.tokens),
     interactive: ctx.interactive,
     children: node.children.map((child) => (
       <RenderNode key={child.id} node={child} ctx={ctx} />

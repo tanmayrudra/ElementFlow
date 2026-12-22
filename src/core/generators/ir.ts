@@ -5,6 +5,7 @@ import {
   type IconName,
   type NodeType,
 } from "../schema/node-types";
+import { applyButtonIconLayout } from "../schema/button-icon";
 import { isSafeHref, isSafeImageSrc } from "../schema/url";
 import {
   generateResponsiveCss,
@@ -34,6 +35,8 @@ export interface IRElement {
   text?: string;
   /** Present for icon nodes: the element is an svg, not a tag. */
   icon?: { name: IconName; label?: string; svg: string };
+  /** Present for buttons with an icon: an svg placed before or after the text. */
+  inlineIcon?: { name: IconName; position: "start" | "end"; svg: string };
   children: IRElement[];
 }
 
@@ -138,13 +141,24 @@ function build(node: ComponentNode, ctx: BuildContext): IRElement {
         text: String(props.text),
       };
 
-    case "button":
+    case "button": {
+      const iconName = typeof props.icon === "string" ? (props.icon as IconName) : null;
+      const position = props.iconPosition === "end" ? "end" : "start";
+      if (iconName) ctx.icons.add(iconName);
       return {
         ...base,
         tag: "button",
         attrs: [classAttr, { name: "type", value: "button" }],
         text: String(props.label),
+        inlineIcon: iconName
+          ? {
+              name: iconName,
+              position,
+              svg: renderIconMarkup(iconName, { className: `${cls}-icon`, size: "1em" }),
+            }
+          : undefined,
       };
+    }
 
     case "link": {
       const href = String(props.href);
@@ -430,7 +444,11 @@ export function buildIR(document: ComponentDocument): IR {
         ].join("\n")
       : "";
 
-  const css = [generateResponsiveCss(document).trimEnd(), controlCss, summaryCss]
+  const css = [
+    generateResponsiveCss(applyButtonIconLayout(document)).trimEnd(),
+    controlCss,
+    summaryCss,
+  ]
     .filter(Boolean)
     .join("\n\n");
 

@@ -180,9 +180,20 @@ export const NODE_DEFINITIONS: Readonly<Record<NodeType, NodeDefinition>> = {
     label: "Button",
     category: "actions",
     canHaveChildren: false,
-    propsSchema: z.strictObject({ label: z.string().min(1).max(80) }),
-    defaultProps: { label: "Button" },
+    propsSchema: z.strictObject({
+      label: z.string().min(1).max(80),
+      // Optional lucide icon shown beside the label; omitted means no icon.
+      icon: z.enum(ICON_NAMES).optional(),
+      // Where the icon sits relative to the label. Omitted means "start".
+      iconPosition: z.enum(["start", "end"]).optional(),
+    }),
+    defaultProps: { label: "Button", iconPosition: "start" },
     defaultStyles: {
+      // Lays the icon and label out in a row, centred, with a small gap.
+      display: "inline-flex",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: "0.5em",
       padding: "10px 20px",
       backgroundColor: "#4f46e5",
       color: "#ffffff",

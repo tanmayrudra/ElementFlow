@@ -13,6 +13,8 @@ export interface PropFieldConfig {
   options?: readonly string[];
   /** Optional props are removed from the node when left blank. */
   optional?: boolean;
+  /** For optional selects: the label of the blank choice that removes the prop. */
+  emptyLabel?: string;
   placeholder?: string;
   hint?: string;
 }
@@ -46,7 +48,26 @@ export const PROP_FIELDS: Record<NodeType, readonly PropFieldConfig[]> = {
     },
   ],
   paragraph: [{ key: "text", label: "Text", kind: "textarea" }],
-  button: [{ key: "label", label: "Label", kind: "text" }],
+  button: [
+    { key: "label", label: "Label", kind: "text" },
+    {
+      key: "icon",
+      label: "Icon",
+      kind: "select",
+      options: ICON_NAMES,
+      optional: true,
+      emptyLabel: "No icon",
+    },
+    {
+      key: "iconPosition",
+      label: "Icon position",
+      kind: "select",
+      options: ["start", "end"],
+      optional: true,
+      emptyLabel: "Start (default)",
+      hint: "Start puts the icon before the label; end puts it after.",
+    },
+  ],
   link: [
     { key: "text", label: "Text", kind: "text" },
     {

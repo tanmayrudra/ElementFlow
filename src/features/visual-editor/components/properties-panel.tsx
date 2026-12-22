@@ -76,7 +76,12 @@ function PropField({
           hint={field.hint}
           value={propDisplayValue(node, field)}
           options={field.options ?? []}
-          onCommit={(raw) => set(field.numeric ? Number(raw) : raw)}
+          emptyLabel={field.optional ? field.emptyLabel : undefined}
+          onCommit={(raw) => {
+            // A blank choice on an optional select removes the prop.
+            if (field.optional && raw === "") return set(undefined);
+            return set(field.numeric ? Number(raw) : raw);
+          }}
         />
       );
     case "number":

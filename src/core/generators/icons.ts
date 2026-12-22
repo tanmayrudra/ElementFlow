@@ -70,6 +70,8 @@ export interface IconMarkupOptions {
   className: string;
   /** Accessible name; omit for decorative icons. */
   label?: string;
+  /** Width and height, e.g. "1em" to match the surrounding text. */
+  size?: string;
 }
 
 /**
@@ -78,11 +80,12 @@ export interface IconMarkupOptions {
  */
 export function renderIconMarkup(
   name: IconName,
-  { className, label }: IconMarkupOptions,
+  { className, label, size }: IconMarkupOptions,
 ): string {
   return renderToStaticMarkup(
     createElement(ICON_COMPONENTS[name], {
       className,
+      size,
       "aria-hidden": label ? undefined : true,
       role: label ? "img" : undefined,
       "aria-label": label,

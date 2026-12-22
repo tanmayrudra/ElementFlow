@@ -23,6 +23,12 @@ export function writeHtmlMarkup(element: IRElement, depth = 0): string {
   if (VOID_TAGS.has(element.tag)) return `${pad}${open}`;
 
   const close = `</${element.tag}>`;
+  if (element.inlineIcon) {
+    const text = escapeMarkup(element.text ?? "");
+    const { position, svg } = element.inlineIcon;
+    const content = position === "end" ? `${text}${svg}` : `${svg}${text}`;
+    return `${pad}${open}${content}${close}`;
+  }
   if (element.children.length === 0) {
     const text = element.text === undefined ? "" : escapeMarkup(element.text);
     return `${pad}${open}${text}${close}`;

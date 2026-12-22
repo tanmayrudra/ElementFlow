@@ -45,6 +45,15 @@ export function writeJsxMarkup(element: IRElement, depth = 0): string {
   const tag = element.tag;
   if (VOID_TAGS.has(tag)) return `${pad}<${tag}${attrs} />`;
 
+  if (element.inlineIcon) {
+    const text =
+      element.text === undefined ? "" : `{${jsStringLiteral(element.text)}}`;
+    const icon = `<${lucideAlias(element.inlineIcon.name)} size={"1em"} aria-hidden={true} />`;
+    const content =
+      element.inlineIcon.position === "end" ? `${text}${icon}` : `${icon}${text}`;
+    return `${pad}<${tag}${attrs}>${content}</${tag}>`;
+  }
+
   if (element.children.length === 0) {
     const text =
       element.text === undefined ? "" : `{${jsStringLiteral(element.text)}}`;
