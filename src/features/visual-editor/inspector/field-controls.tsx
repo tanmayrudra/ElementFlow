@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { Input, Textarea } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Minus, Plus, type LucideIcon } from "lucide-react";
 import { Select } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import type { ActionResult } from "../store/editor.store";
@@ -393,6 +394,162 @@ export function FontFamilyField({
           onChange={(event) => apply(event.target.value)}
         />
       ) : null}
+    </FieldShell>
+  );
+}
+
+const SIZE_VALUE = /^(-?\d*\.?\d+)(px|rem|em)?$/;
+
+/**
+ * Font size with − and + steppers. Steps are 1px, or 0.125 for rem/em values.
+ * An empty field steps from the inherited size.
+ */
+export function SizeField({
+  id,
+  label,
+  icon,
+  hint,
+  overridden,
+  value,
+  placeholder,
+  effective,
+  onCommit,
+}: Omit<ShellProps, "children" | "error"> & {
+  value: string;
+  placeholder?: string;
+  /** Size inherited from a larger breakpoint or the element's default. */
+  effective?: string;
+  onCommit: Commit<string>;
+}) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const current = draft ?? value;
+
+  const apply = (next: string) => {
+    setDraft(null);
+    const result = onCommit(next);
+    setError(result.ok ? null : result.error);
+  };
+
+  const step = (direction: 1 | -1) => {
+    const source = SIZE_VALUE.exec(current.trim()) ?? SIZE_VALUE.exec(effective ?? "16px");
+    if (!source) return;
+    const unit = source[2] ?? "px";
+    const amount = Number(source[1]);
+    const delta = unit === "px" ? 1 : 0.125;
+    const next = Math.max(delta, Math.round((amount + direction * delta) * 1000) / 1000);
+    apply(`${next}${unit}`);
+  };
+
+  const stepperClass =
+    "inline-flex size-8 shrink-0 items-center justify-center rounded-md border border-input text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-50";
+
+  return (
+    <FieldShell
+      id={id}
+      label={label}
+      hint={hint}
+      error={error}
+      overridden={overridden}
+      icon={icon}
+    >
+      <div className="flex items-center gap-1.5">
+        <button
+          type="button"
+          aria-label={`Decrease ${label.toLowerCase()}`}
+          className={stepperClass}
+          onClick={() => step(-1)}
+        >
+          <Minus className="size-4" aria-hidden="true" />
+        </button>
+        <Input
+          id={id}
+          className="h-8 text-center"
+          value={current}
+          placeholder={effective ?? placeholder}
+          aria-invalid={error ? true : undefined}
+          onChange={(event) => {
+            setDraft(event.target.value);
+            const result = onCommit(event.target.value);
+            setError(result.ok ? null : result.error);
+          }}
+          onBlur={() => setDraft(null)}
+        />
+        <button
+          type="button"
+          aria-label={`Increase ${label.toLowerCase()}`}
+          className={stepperClass}
+          onClick={() => step(1)}
+        >
+          <Plus className="size-4" aria-hidden="true" />
+        </button>
+      </div>
+    </FieldShell>
+  );
+}
+
+export interface IconChoice {
+  value: string;
+  label: string;
+  icon: LucideIcon;
+}
+
+/**
+ * A row of icon buttons for a small set of values. Choosing the active
+ * button again clears the property back to its inherited value.
+ */
+export function IconChoiceField({
+  id,
+  label,
+  icon,
+  hint,
+  overridden,
+  value,
+  choices,
+  onCommit,
+}: Omit<ShellProps, "children" | "error"> & {
+  value: string;
+  choices: readonly IconChoice[];
+  onCommit: Commit<string>;
+}) {
+  const [error, setError] = useState<string | null>(null);
+
+  const choose = (next: string) => {
+    const result = onCommit(next === value ? "" : next);
+    setError(result.ok ? null : result.error);
+  };
+
+  return (
+    <FieldShell
+      id={id}
+      label={label}
+      hint={hint}
+      error={error}
+      overridden={overridden}
+      icon={icon}
+    >
+      <div role="group" aria-label={label} className="flex gap-1">
+        {choices.map((choice) => {
+          const active = choice.value === value;
+          const Icon = choice.icon;
+          return (
+            <button
+              key={choice.value}
+              type="button"
+              title={choice.label}
+              aria-label={choice.label}
+              aria-pressed={active}
+              onClick={() => choose(choice.value)}
+              className={cn(
+                "inline-flex h-8 flex-1 items-center justify-center rounded-md border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
+                active && "border-primary bg-primary-soft text-primary",
+              )}
+            >
+              <Icon className="size-4" aria-hidden="true" />
+            </button>
+          );
+        })}
+      </div>
     </FieldShell>
   );
 }

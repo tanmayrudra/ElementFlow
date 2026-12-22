@@ -15,6 +15,8 @@ import {
   ColorField,
   FontFamilyField,
   SelectField,
+  IconChoiceField,
+  SizeField,
   TextField,
 } from "../inspector/field-controls";
 import { BackgroundImageField } from "../inspector/background-image-field";
@@ -172,6 +174,33 @@ function StyleField({
         label={field.label}
         icon={icon}
         value={value}
+        overridden={overridden}
+        onCommit={commit}
+      />
+    );
+  }
+  if (field.kind === "icons") {
+    return (
+      <IconChoiceField
+        id={id}
+        label={field.label}
+        icon={icon}
+        value={value}
+        choices={field.choices ?? []}
+        overridden={overridden}
+        onCommit={commit}
+      />
+    );
+  }
+  if (field.kind === "size") {
+    return (
+      <SizeField
+        id={id}
+        label={field.label}
+        icon={icon}
+        value={value}
+        placeholder={field.placeholder}
+        effective={inherited}
         overridden={overridden}
         onCommit={commit}
       />
@@ -373,7 +402,10 @@ function NodeInspector({ node }: { node: ComponentNode }) {
                 <div
                   key={field.property}
                   className={
-                    field.kind === "color" || field.kind === "image"
+                    field.kind === "color" ||
+                    field.kind === "image" ||
+                    field.kind === "size" ||
+                    field.kind === "icons"
                       ? "col-span-2"
                       : undefined
                   }

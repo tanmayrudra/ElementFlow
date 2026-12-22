@@ -2,8 +2,22 @@ import type { LucideIcon } from "lucide-react";
 import {
   ALargeSmall,
   AlignLeft,
+  AlignCenter,
+  AlignHorizontalDistributeCenter,
+  AlignHorizontalJustifyCenter,
+  AlignHorizontalJustifyEnd,
+  AlignHorizontalJustifyStart,
+  AlignHorizontalSpaceAround,
+  AlignHorizontalSpaceBetween,
+  AlignJustify,
+  AlignRight,
+  AlignVerticalJustifyCenter,
+  AlignVerticalJustifyEnd,
+  AlignVerticalJustifyStart,
+  Baseline,
   Bold,
   CaseUpper,
+  StretchVertical,
   Italic,
   MoveVertical,
   Spline,
@@ -22,7 +36,9 @@ export interface StyleFieldContext {
 export interface StyleFieldConfig {
   property: StyleProperty;
   label: string;
-  kind: "text" | "select" | "color" | "image" | "font";
+  kind: "text" | "select" | "color" | "image" | "font" | "size" | "icons";
+  /** Icon choices for kind "icons". */
+  choices?: readonly { value: string; label: string; icon: LucideIcon }[];
   /** Icon shown before the label. */
   icon?: LucideIcon;
   options?: readonly string[];
@@ -80,22 +96,28 @@ export const STYLE_SECTIONS: readonly StyleSectionConfig[] = [
       {
         property: "justifyContent",
         label: "Justify",
-        kind: "select",
-        options: [
-          "flex-start",
-          "center",
-          "flex-end",
-          "space-between",
-          "space-around",
-          "space-evenly",
+        kind: "icons",
+        choices: [
+          { value: "flex-start", label: "Start", icon: AlignHorizontalJustifyStart },
+          { value: "center", label: "Center", icon: AlignHorizontalJustifyCenter },
+          { value: "flex-end", label: "End", icon: AlignHorizontalJustifyEnd },
+          { value: "space-between", label: "Space between", icon: AlignHorizontalSpaceBetween },
+          { value: "space-around", label: "Space around", icon: AlignHorizontalSpaceAround },
+          { value: "space-evenly", label: "Space evenly", icon: AlignHorizontalDistributeCenter },
         ],
         when: (c) => isFlex(c) || isGrid(c),
       },
       {
         property: "alignItems",
         label: "Align items",
-        kind: "select",
-        options: ["stretch", "flex-start", "center", "flex-end", "baseline"],
+        kind: "icons",
+        choices: [
+          { value: "stretch", label: "Stretch", icon: StretchVertical },
+          { value: "flex-start", label: "Start", icon: AlignVerticalJustifyStart },
+          { value: "center", label: "Center", icon: AlignVerticalJustifyCenter },
+          { value: "flex-end", label: "End", icon: AlignVerticalJustifyEnd },
+          { value: "baseline", label: "Baseline", icon: Baseline },
+        ],
         when: (c) => isFlex(c) || isGrid(c),
       },
       {
@@ -199,7 +221,7 @@ export const STYLE_SECTIONS: readonly StyleSectionConfig[] = [
       {
         property: "fontSize",
         label: "Font size",
-        kind: "text",
+        kind: "size",
         placeholder: "16px",
         icon: ALargeSmall,
       },
@@ -233,9 +255,14 @@ export const STYLE_SECTIONS: readonly StyleSectionConfig[] = [
       },
       {
         property: "textAlign",
-        label: "Align",
-        kind: "select",
-        options: ["left", "center", "right", "justify"],
+        label: "Text align",
+        kind: "icons",
+        choices: [
+          { value: "left", label: "Left", icon: AlignLeft },
+          { value: "center", label: "Center", icon: AlignCenter },
+          { value: "right", label: "Right", icon: AlignRight },
+          { value: "justify", label: "Justify", icon: AlignJustify },
+        ],
         icon: AlignLeft,
       },
       {
