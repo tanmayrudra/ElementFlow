@@ -3,6 +3,7 @@ import type { ComponentDocument } from "../schema/component.schema";
 import type { ComponentNode } from "../schema/node.schema";
 import {
   UNITLESS_STYLE_PROPERTIES,
+  backgroundImageCss,
   isSafeStyleValue,
   type StyleMap,
   type StyleProperty,
@@ -34,6 +35,11 @@ function toDeclarations(
     // Defence in depth: values were validated on input, but token values and
     // hand-built documents also end up in generated CSS.
     if (!isSafeStyleValue(value)) continue;
+    if (property === "backgroundImage") {
+      const image = backgroundImageCss(String(value));
+      if (image) out.push(`${kebab(property)}: ${image};`);
+      continue;
+    }
     const text =
       typeof value === "number" && !UNITLESS_STYLE_PROPERTIES.has(property)
         ? value === 0

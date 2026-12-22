@@ -2,7 +2,10 @@ import type { CSSProperties } from "react";
 import { mergeResponsiveStyles } from "../responsive/responsive-styles";
 import type { Breakpoint } from "../schema/breakpoint";
 import type { ComponentNode } from "../schema/node.schema";
-import type { StyleValue } from "../schema/style-properties";
+import {
+  backgroundImageCss,
+  type StyleValue,
+} from "../schema/style-properties";
 import {
   TOKEN_REFERENCE,
   isTokenGroup,
@@ -38,7 +41,13 @@ export function resolveNodeStyle(
   const merged = mergeResponsiveStyles(node.styles, breakpoint);
   const resolved: Record<string, StyleValue> = {};
   for (const [property, value] of Object.entries(merged)) {
-    resolved[property] = resolveTokenReferences(value, tokens);
+    const resolvedValue = resolveTokenReferences(value, tokens);
+    if (property === "backgroundImage") {
+      const image = backgroundImageCss(String(resolvedValue));
+      if (image) resolved[property] = image;
+      continue;
+    }
+    resolved[property] = resolvedValue;
   }
   // Property names are allowlisted camelCase CSS properties (see
   // style-properties.ts) and values are validated, so this is a safe widening.

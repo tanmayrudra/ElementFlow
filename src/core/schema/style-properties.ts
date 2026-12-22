@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isSafeImageSrc } from "./url";
 
 /**
  * CSS properties a node may set, in camelCase (React/CSSOM naming). An
@@ -66,6 +67,7 @@ export const STYLE_PROPERTIES = [
   // Colour and background
   "color",
   "backgroundColor",
+  "backgroundImage",
   "opacity",
   // Borders and effects
   "border",
@@ -105,6 +107,19 @@ const UNSAFE_VALUE =
 export function isSafeStyleValue(value: StyleValue): boolean {
   if (typeof value === "number") return Number.isFinite(value);
   return value.length > 0 && value.length <= 200 && !UNSAFE_VALUE.test(value);
+}
+
+/**
+ * backgroundImage holds a plain image URL, not CSS. The generic value check
+ * rejects `url(`, so the wrapping happens here, after the URL has passed the
+ * image rules and cannot break out of the quotes.
+ */
+export function isSafeBackgroundImage(src: string): boolean {
+  return isSafeImageSrc(src) && !/["'()\\]/.test(src);
+}
+
+export function backgroundImageCss(src: string): string | null {
+  return isSafeBackgroundImage(src) ? `url("${src}")` : null;
 }
 
 export const styleValueSchema = z

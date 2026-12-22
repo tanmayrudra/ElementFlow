@@ -16,6 +16,7 @@ import {
   SelectField,
   TextField,
 } from "../inspector/field-controls";
+import { BackgroundImageField } from "../inspector/background-image-field";
 import { ImageSourceField } from "../inspector/image-source-field";
 import { PROP_FIELDS, type PropFieldConfig } from "../inspector/prop-fields";
 import {
@@ -178,6 +179,17 @@ function StyleField({
         label={field.label}
         value={value}
         effective={inherited}
+        overridden={overridden}
+        onCommit={commit}
+      />
+    );
+  }
+  if (field.kind === "image") {
+    return (
+      <BackgroundImageField
+        id={id}
+        label={field.label}
+        value={value}
         overridden={overridden}
         onCommit={commit}
       />

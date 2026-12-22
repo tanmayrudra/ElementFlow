@@ -7,6 +7,7 @@ import {
   type NodeType,
 } from "../schema/node-types";
 import {
+  isSafeBackgroundImage,
   isSafeStyleValue,
   stylePropertySchema,
   type StyleProperty,
@@ -103,6 +104,12 @@ export function applyNodeChange(
       if (value === null || value === undefined) continue;
       if (!isSafeStyleValue(value)) {
         return { ok: false, error: `Invalid value for ${property}.` };
+      }
+      if (property === "backgroundImage" && !isSafeBackgroundImage(String(value))) {
+        return {
+          ok: false,
+          error: "The background image must be an https URL or a site-relative path.",
+        };
       }
       if (typeof value === "string") {
         const missing = findUnknownTokenReference(value, document.tokens);

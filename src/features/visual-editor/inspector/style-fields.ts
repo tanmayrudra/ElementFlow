@@ -10,7 +10,7 @@ export interface StyleFieldContext {
 export interface StyleFieldConfig {
   property: StyleProperty;
   label: string;
-  kind: "text" | "select" | "color";
+  kind: "text" | "select" | "color" | "image";
   options?: readonly string[];
   placeholder?: string;
   /** Hide the field unless this returns true. */
@@ -193,6 +193,7 @@ export const STYLE_SECTIONS: readonly StyleSectionConfig[] = [
     fields: [
       { property: "color", label: "Text color", kind: "color" },
       { property: "backgroundColor", label: "Background", kind: "color" },
+      { property: "backgroundImage", label: "Background image", kind: "image" },
       { property: "opacity", label: "Opacity", kind: "text", placeholder: "1" },
     ],
   },
