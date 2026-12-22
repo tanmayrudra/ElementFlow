@@ -254,19 +254,8 @@ export const NODE_DEFINITIONS: Readonly<Record<NodeType, NodeDefinition>> = {
     canHaveChildren: true,
     propsSchema: emptyProps,
     defaultProps: {},
-    defaultStyles: {
-      // Flexible width: grows to share a row with sibling cards, never wider than its parent.
-      width: "auto",
-      flex: "1 1 0",
-      maxWidth: "100%",
-      display: "flex",
-      flexDirection: "column",
-      gap: "12px",
-      padding: "24px",
-      border: "1px solid #e5e7eb",
-      borderRadius: "12px",
-      backgroundColor: "#ffffff",
-    },
+    // No default styling: a new card has no CSS until the user sets some.
+    defaultStyles: {},
   },
   badge: {
     type: "badge",
