@@ -24,6 +24,10 @@ export interface StyleSectionConfig {
   fields: readonly StyleFieldConfig[];
 }
 
+/** Containers choose a fixed max width or "none", which makes them fluid (full width). */
+const isContainer = ({ type }: StyleFieldContext) => type === "container";
+const isNotContainer = ({ type }: StyleFieldContext) => type !== "container";
+
 const isFlex = ({ display }: StyleFieldContext) =>
   display === "flex" || display === "inline-flex";
 const isGrid = ({ display }: StyleFieldContext) =>
@@ -106,6 +110,14 @@ export const STYLE_SECTIONS: readonly StyleSectionConfig[] = [
         label: "Max width",
         kind: "text",
         placeholder: "none",
+        when: isNotContainer,
+      },
+      {
+        property: "maxWidth",
+        label: "Width mode",
+        kind: "select",
+        options: ["1170px", "1280px", "960px", "none"],
+        when: isContainer,
       },
       {
         property: "minHeight",
