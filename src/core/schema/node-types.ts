@@ -135,6 +135,9 @@ export const NODE_DEFINITIONS: Readonly<Record<NodeType, NodeDefinition>> = {
       flexDirection: "row",
       gap: "16px",
       alignItems: "center",
+      // Full width and a minimum height, so an empty flex stays a visible drop target.
+      width: "100%",
+      minHeight: "48px",
     },
   },
   grid: {
