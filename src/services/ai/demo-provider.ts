@@ -473,6 +473,15 @@ const TYPE_WORDS: Record<string, string> = {
   faq: "accordion",
 };
 
+const COUNT_WORDS: Record<string, number> = {
+  one: 1,
+  two: 2,
+  three: 3,
+  four: 4,
+  five: 5,
+  six: 6,
+};
+
 function typeFromWords(text: string): string | null {
   for (const [word, type] of Object.entries(TYPE_WORDS)) {
     if (new RegExp(`\\b${word}s?\\b`).test(text)) return type;
@@ -578,6 +587,35 @@ function modify(
     return UNSUPPORTED(
       'Demo mode could not find what to remove. Select the element first, or name its type (for example "remove the divider").',
     );
+  }
+
+  // 3a. Columns: "add 3 columns under this container"
+  const columns = /\b(\d{1,2}|one|two|three|four|five|six)\s+(?:columns?|cols?)\b/.exec(text);
+  if (/\badd\b/.test(text) && columns) {
+    const count = COUNT_WORDS[columns[1]] ?? Number(columns[1]);
+    if (count >= 1 && count <= 6) {
+      const container =
+        selected &&
+        ["section", "container", "flex", "grid", "card"].includes(selected.type)
+          ? selected
+          : document.root;
+      const row = {
+        type: "flex",
+        styles: { base: { display: "flex", gap: "16px", flexWrap: "wrap" } },
+        children: Array.from({ length: count }, (_, index) =>
+          // Containers are a free element; cards are Pro and would be refused on a free account.
+          ({
+            type: "container",
+            styles: { base: { flex: "1 1 0", minWidth: "0", padding: "16px" } },
+            children: [heading(`Column ${index + 1}`, 3), paragraph("Replace this with your content.")],
+          }),
+        ),
+      };
+      return {
+        summary: `Added a row of ${count} columns. (demo mode)`,
+        operations: [{ op: "insertNode", parentId: container.id, node: row }],
+      };
+    }
   }
 
   // 3. Add

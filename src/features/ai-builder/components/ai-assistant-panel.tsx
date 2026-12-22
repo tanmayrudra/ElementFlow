@@ -67,7 +67,8 @@ export function AiAssistantPanel() {
       reset();
     } else {
       toast.error(
-        "The component changed while the AI was working, so its edit no longer fits. Try again.",
+        outcome.error ||
+          "The component changed while the AI was working, so its edit no longer fits. Try again.",
       );
     }
   };

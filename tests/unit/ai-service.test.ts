@@ -332,6 +332,14 @@ describe("demo provider", () => {
       expect(result.document.root.children.at(-1)!.type).toBe("divider");
     });
 
+    it("adds a row of N columns to the selected container", async () => {
+      const result = await run("add 3 columns under this container", "hero-root");
+      const row = result.document.root.children.at(-1)!;
+      expect(row.type).toBe("flex");
+      expect(row.children).toHaveLength(3);
+      expect(row.children.every((child) => child.type === "container")).toBe(true);
+    });
+
     it("removes an element by type", async () => {
       const result = await run("remove the badge");
       expect(findNode(result.document.root, "hero-badge")).toBeNull();
