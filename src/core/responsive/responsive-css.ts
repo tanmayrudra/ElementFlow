@@ -10,6 +10,7 @@ import {
   type StyleValue,
 } from "../schema/style-properties";
 import { resolveTokenReferences } from "../renderer/style-resolver";
+import { animationNamesIn, keyframesCss } from "../schema/motion";
 
 /**
  * Deterministic class name for a node. Node ids are restricted to
@@ -103,6 +104,20 @@ export function generateResponsiveCss(document: ComponentDocument): string {
     const width = document.breakpoints[breakpoint];
     blocks.push(`@media (max-width: ${width}px) {\n${rules.join("\n")}\n}`);
   }
+
+  // Keyframes for the animation presets this document uses.
+  const usedAnimations = new Set<string>();
+  for (const node of nodes) {
+    const layers = [node.styles.base, ...Object.values(node.styles.responsive ?? {})];
+    for (const layer of layers) {
+      const value = layer?.animation;
+      if (typeof value === "string") {
+        for (const name of animationNamesIn(value)) usedAnimations.add(name);
+      }
+    }
+  }
+  const keyframes = keyframesCss(usedAnimations);
+  if (keyframes) blocks.unshift(keyframes);
 
   return blocks.join("\n\n") + (blocks.length > 0 ? "\n" : "");
 }

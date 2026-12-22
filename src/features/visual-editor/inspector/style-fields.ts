@@ -29,6 +29,10 @@ const isFlex = ({ display }: StyleFieldContext) =>
 const isGrid = ({ display }: StyleFieldContext) =>
   display === "grid" || display === "inline-grid";
 
+/** Effects and motion apply to every element except the layout containers. */
+const isNotLayoutContainer = ({ type }: StyleFieldContext) =>
+  type !== "section" && type !== "container" && type !== "flex";
+
 export const STYLE_SECTIONS: readonly StyleSectionConfig[] = [
   {
     id: "layout",
@@ -195,6 +199,90 @@ export const STYLE_SECTIONS: readonly StyleSectionConfig[] = [
       { property: "backgroundColor", label: "Background", kind: "color" },
       { property: "backgroundImage", label: "Background image", kind: "image" },
       { property: "opacity", label: "Opacity", kind: "text", placeholder: "1" },
+    ],
+  },
+  {
+    id: "motion",
+    title: "Effects and motion",
+    defaultOpen: false,
+    fields: [
+      {
+        property: "animation",
+        label: "Animation",
+        kind: "select",
+        options: [
+          "fade-in 0.6s ease-out both",
+          "slide-up 0.6s ease-out both",
+          "zoom-in 0.4s ease-out both",
+          "spin 1s linear infinite",
+          "pulse 2s ease-in-out infinite",
+          "bounce 1.2s ease-in-out infinite",
+        ],
+        when: isNotLayoutContainer,
+      },
+      {
+        property: "transition",
+        label: "Transition",
+        kind: "text",
+        placeholder: "all 0.2s ease",
+        when: isNotLayoutContainer,
+      },
+      {
+        property: "transform",
+        label: "Transform",
+        kind: "text",
+        placeholder: "translateY(-4px) scale(1.02)",
+        when: isNotLayoutContainer,
+      },
+      {
+        property: "transformOrigin",
+        label: "Transform origin",
+        kind: "text",
+        placeholder: "center",
+        when: isNotLayoutContainer,
+      },
+      {
+        property: "filter",
+        label: "Filter",
+        kind: "text",
+        placeholder: "blur(4px) brightness(1.1)",
+        when: isNotLayoutContainer,
+      },
+      {
+        property: "backdropFilter",
+        label: "Backdrop filter",
+        kind: "text",
+        placeholder: "blur(8px)",
+        when: isNotLayoutContainer,
+      },
+      {
+        property: "mixBlendMode",
+        label: "Blend mode",
+        kind: "select",
+        options: ["normal", "multiply", "screen", "overlay", "darken", "lighten"],
+        when: isNotLayoutContainer,
+      },
+      {
+        property: "cursor",
+        label: "Cursor",
+        kind: "select",
+        options: ["pointer", "default", "not-allowed", "grab", "text", "help"],
+        when: isNotLayoutContainer,
+      },
+      {
+        property: "outline",
+        label: "Outline",
+        kind: "text",
+        placeholder: "2px solid #4f46e5",
+        when: isNotLayoutContainer,
+      },
+      {
+        property: "outlineOffset",
+        label: "Outline offset",
+        kind: "text",
+        placeholder: "2px",
+        when: isNotLayoutContainer,
+      },
     ],
   },
   {

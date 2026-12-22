@@ -14,6 +14,7 @@ import {
   useEditorStoreApi,
 } from "../store/editor-store-context";
 import { selectDocument } from "../store/editor.store";
+import { keyframesCss } from "@/core/schema/motion";
 import { AddAfterLayer } from "./add-after-layer";
 import { CanvasContextMenu, type CanvasMenuTarget } from "./canvas-context-menu";
 import { HoverOutline, SelectionOverlay } from "./selection-overlay";
@@ -86,6 +87,9 @@ export function EditorCanvas() {
           store.getState().selectNode(null);
       }}
     >
+      {/* Keyframes for the animation presets, so the canvas animates like the export.
+          The text is a fixed constant from motion.ts, not user input. */}
+      <style>{keyframesCss()}</style>
       {scale < 1 ? (
         <p
           data-testid="canvas-scale"

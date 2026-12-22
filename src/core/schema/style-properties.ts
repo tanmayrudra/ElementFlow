@@ -80,6 +80,17 @@ export const STYLE_PROPERTIES = [
   "borderColor",
   "borderRadius",
   "boxShadow",
+  // Effects and motion
+  "transform",
+  "transformOrigin",
+  "transition",
+  "filter",
+  "backdropFilter",
+  "mixBlendMode",
+  "cursor",
+  "outline",
+  "outlineOffset",
+  "animation",
 ] as const;
 
 export type StyleProperty = (typeof STYLE_PROPERTIES)[number];
