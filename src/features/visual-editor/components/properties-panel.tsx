@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowDown, ArrowUp, ChevronDown, Copy, Trash2 } from "lucide-react";
+import { TransformField } from "../inspector/transform-field";
 import { Button } from "@/components/ui/button";
 import {
   countOverrides,
@@ -20,6 +21,7 @@ import {
   TextField,
 } from "../inspector/field-controls";
 import { BackgroundImageField } from "../inspector/background-image-field";
+import { IconPickerField } from "../inspector/icon-picker-field";
 import { ImageSourceField } from "../inspector/image-source-field";
 import { PROP_FIELDS, type PropFieldConfig } from "../inspector/prop-fields";
 import {
@@ -70,6 +72,17 @@ function PropField({
           hint={field.hint}
           checked={node.props[field.key] === true}
           onCommit={set}
+        />
+      );
+    case "icon":
+      return (
+        <IconPickerField
+          id={id}
+          label={field.label}
+          hint={field.hint}
+          value={propDisplayValue(node, field)}
+          optional={field.optional}
+          onCommit={(raw) => set(raw === "" && field.optional ? undefined : raw)}
         />
       );
     case "select":
@@ -173,6 +186,17 @@ function StyleField({
         id={id}
         label={field.label}
         icon={icon}
+        value={value}
+        overridden={overridden}
+        onCommit={commit}
+      />
+    );
+  }
+  if (field.kind === "transform") {
+    return (
+      <TransformField
+        id={id}
+        label={field.label}
         value={value}
         overridden={overridden}
         onCommit={commit}
@@ -405,6 +429,7 @@ function NodeInspector({ node }: { node: ComponentNode }) {
                     field.kind === "color" ||
                     field.kind === "image" ||
                     field.kind === "size" ||
+                    field.kind === "transform" ||
                     field.kind === "icons"
                       ? "col-span-2"
                       : undefined

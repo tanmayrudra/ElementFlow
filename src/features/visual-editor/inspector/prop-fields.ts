@@ -7,7 +7,7 @@ import {
 export interface PropFieldConfig {
   key: string;
   label: string;
-  kind: "text" | "textarea" | "number" | "select" | "checkbox" | "lines" | "image-source";
+  kind: "text" | "textarea" | "number" | "select" | "checkbox" | "lines" | "image-source" | "icon";
   /** Value types for select fields whose options are numbers (e.g. heading level). */
   numeric?: boolean;
   options?: readonly string[];
@@ -53,10 +53,9 @@ export const PROP_FIELDS: Record<NodeType, readonly PropFieldConfig[]> = {
     {
       key: "icon",
       label: "Icon",
-      kind: "select",
+      kind: "icon",
       options: ICON_NAMES,
       optional: true,
-      emptyLabel: "No icon",
     },
     {
       key: "iconPosition",
@@ -95,7 +94,7 @@ export const PROP_FIELDS: Record<NodeType, readonly PropFieldConfig[]> = {
     },
   ],
   icon: [
-    { key: "name", label: "Icon", kind: "select", options: ICON_NAMES },
+    { key: "name", label: "Icon", kind: "icon", options: ICON_NAMES },
     {
       key: "label",
       label: "Accessible label",

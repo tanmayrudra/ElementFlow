@@ -44,14 +44,45 @@ describe("effects and motion section", () => {
   });
 
   it("shows transform for every element, including section, container and flex", () => {
-    for (const type of ["section", "container", "flex", "button", "card"] as const) {
-      expect(field("transform").when).toBeUndefined();
-    }
+    expect(field("transform").when).toBeUndefined();
   });
 
   it("is shown for other elements", () => {
     for (const type of ["button", "heading", "card", "image"] as const) {
       expect(field("animation").when!({ type, display: undefined })).toBe(true);
     }
+  });
+});
+
+describe("transform controls", () => {
+  it("reads the controls from a transform value", async () => {
+    const { parseTransform } = await import("@/features/visual-editor/inspector/transform-field");
+    expect(parseTransform("translate(10px, -4px) rotate(45deg) scale(1.2)")).toMatchObject({
+      x: "10",
+      y: "-4",
+      rotate: "45",
+      scale: "1.2",
+      other: "",
+    });
+  });
+
+  it("keeps functions the controls do not know about", async () => {
+    const { parseTransform, buildTransform } = await import("@/features/visual-editor/inspector/transform-field");
+    const parts = parseTransform("skew(10deg) rotate(5deg)");
+    expect(parts.other).toBe("skew(10deg)");
+    expect(buildTransform(parts)).toBe("rotate(5deg) skew(10deg)");
+  });
+
+  it("reads every single-value transform function into its control", async () => {
+    const { parseTransform, buildTransform } = await import("@/features/visual-editor/inspector/transform-field");
+    const value = "perspective(800px) translateZ(20px) rotateX(10deg) rotateY(15deg) scaleX(2) skewY(5deg)";
+    const parts = parseTransform(value);
+    expect(parts).toMatchObject({ perspective: "800", z: "20", rotateX: "10", rotateY: "15", scaleX: "2", skewY: "5", other: "" });
+    expect(buildTransform(parts)).toBe(value);
+  });
+
+  it("builds nothing when every control is empty", async () => {
+    const { buildTransform, parseTransform } = await import("@/features/visual-editor/inspector/transform-field");
+    expect(buildTransform(parseTransform(""))).toBe("");
   });
 });

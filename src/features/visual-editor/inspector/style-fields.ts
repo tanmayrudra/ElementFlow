@@ -36,7 +36,7 @@ export interface StyleFieldContext {
 export interface StyleFieldConfig {
   property: StyleProperty;
   label: string;
-  kind: "text" | "select" | "color" | "image" | "font" | "size" | "icons";
+  kind: "text" | "select" | "color" | "image" | "font" | "size" | "icons" | "transform";
   /** Icon choices for kind "icons". */
   choices?: readonly { value: string; label: string; icon: LucideIcon }[];
   /** Icon shown before the label. */
@@ -325,7 +325,7 @@ export const STYLE_SECTIONS: readonly StyleSectionConfig[] = [
       {
         property: "transform",
         label: "Transform",
-        kind: "text",
+        kind: "transform",
         placeholder: "translateY(-4px) scale(1.02)",
       },
       {

@@ -58,7 +58,7 @@ export interface RenderArgs {
 
 export type NodeRenderer = (args: RenderArgs) => ReactElement;
 
-const ICONS: Record<IconName, LucideIcon> = {
+export const ICONS: Record<IconName, LucideIcon> = {
   star: Star,
   check: Check,
   "arrow-right": ArrowRight,
