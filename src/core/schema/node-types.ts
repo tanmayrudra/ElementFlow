@@ -120,7 +120,8 @@ export const NODE_DEFINITIONS: Readonly<Record<NodeType, NodeDefinition>> = {
     canHaveChildren: true,
     propsSchema: emptyProps,
     defaultProps: {},
-    defaultStyles: { display: "block", maxWidth: "1100px", margin: "0 auto" },
+    // Centred, fluid up to the 1170px grid width.
+    defaultStyles: { display: "block", width: "100%", maxWidth: "1170px", margin: "0 auto" },
   },
   flex: {
     type: "flex",
@@ -250,6 +251,10 @@ export const NODE_DEFINITIONS: Readonly<Record<NodeType, NodeDefinition>> = {
     propsSchema: emptyProps,
     defaultProps: {},
     defaultStyles: {
+      // Flexible width: grows to share a row with sibling cards, never wider than its parent.
+      width: "auto",
+      flex: "1 1 0",
+      maxWidth: "100%",
       display: "flex",
       flexDirection: "column",
       gap: "12px",
