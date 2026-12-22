@@ -68,6 +68,9 @@ export const STYLE_PROPERTIES = [
   "color",
   "backgroundColor",
   "backgroundImage",
+  "outlineColor",
+  "accentColor",
+  "caretColor",
   "opacity",
   // Borders and effects
   "border",
