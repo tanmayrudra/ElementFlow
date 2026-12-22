@@ -123,6 +123,24 @@ export const STYLE_SECTIONS: readonly StyleSectionConfig[] = [
     ],
   },
   {
+    id: "position",
+    title: "Position",
+    defaultOpen: false,
+    fields: [
+      {
+        property: "position",
+        label: "Position",
+        kind: "select",
+        options: ["static", "relative", "absolute", "fixed", "sticky"],
+      },
+      { property: "top", label: "Top", kind: "text", placeholder: "0" },
+      { property: "right", label: "Right", kind: "text", placeholder: "0" },
+      { property: "bottom", label: "Bottom", kind: "text", placeholder: "0" },
+      { property: "left", label: "Left", kind: "text", placeholder: "0" },
+      { property: "zIndex", label: "Z-index", kind: "text", placeholder: "auto" },
+    ],
+  },
+  {
     id: "spacing",
     title: "Spacing",
     defaultOpen: true,
