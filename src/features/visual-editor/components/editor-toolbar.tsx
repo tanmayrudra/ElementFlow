@@ -7,6 +7,7 @@ import {
   Code2,
   Check,
   CircleAlert,
+  Eye,
   Loader2,
   Monitor,
   Redo2,
@@ -243,6 +244,15 @@ export function EditorToolbar() {
           className="inline-flex h-8 items-center rounded-md px-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground"
         >
           Versions
+        </Link>
+        <Link
+          href={`/editor/${componentId}/preview`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex h-8 items-center gap-1 rounded-md px-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground"
+        >
+          <Eye className="size-4" aria-hidden="true" />
+          Preview
         </Link>
         <Link
           href={`/editor/${componentId}/export`}
