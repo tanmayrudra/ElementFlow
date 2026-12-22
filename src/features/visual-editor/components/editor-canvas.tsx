@@ -14,6 +14,8 @@ import {
   useEditorStoreApi,
 } from "../store/editor-store-context";
 import { selectDocument } from "../store/editor.store";
+import { findNode } from "@/core/editor/tree-operations";
+import { INLINE_TEXT_PROP, InlineTextEditor } from "./inline-text-editor";
 import { keyframesCss } from "@/core/schema/motion";
 import { AddAfterLayer } from "./add-after-layer";
 import { CanvasContextMenu, type CanvasMenuTarget } from "./canvas-context-menu";
@@ -52,6 +54,11 @@ export function EditorCanvas() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [available, setAvailable] = useState<number | null>(null);
   const [menu, setMenu] = useState<CanvasMenuTarget | null>(null);
+  // The text element being edited in place. Editing ends when the selection moves.
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const selectedId = useEditorStore((s) => s.selectedNodeId);
+  const editingNode =
+    editingId && selectedId === editingId ? findNode(document.root, editingId) : null;
   const closeMenu = useCallback(() => setMenu(null), []);
 
   const width = document.breakpoints[breakpoint];
@@ -105,8 +112,14 @@ export function EditorCanvas() {
         style={{ width, zoom: scale === 1 ? undefined : scale }}
         onClick={(event) => {
           const hit = hitTestSurface("canvas", event.clientX, event.clientY);
+          const wasSelected = hit !== null && store.getState().selectedNodeId === hit.id;
           store.getState().selectNode(hit?.id ?? null);
           toggleAccordionTitle(event, hit?.id ?? null);
+          // A second click on an already-selected text element starts editing it.
+          if (hit && wasSelected) {
+            const node = findNode(store.getState().history.present.root, hit.id);
+            if (node && node.type in INLINE_TEXT_PROP) setEditingId(hit.id);
+          }
         }}
         onPointerMove={(event) => {
           if (store.getState().activeDrag) return;
@@ -142,6 +155,14 @@ export function EditorCanvas() {
           <HoverOutline containerRef={scrollRef} />
           <SelectionOverlay containerRef={scrollRef} />
           <AddAfterLayer containerRef={scrollRef} />
+          {editingNode ? (
+            <InlineTextEditor
+              key={editingNode.id}
+              containerRef={scrollRef}
+              node={editingNode}
+              onDone={() => setEditingId(null)}
+            />
+          ) : null}
         </>
       ) : null}
       {menu ? (
