@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown, ArrowUp, Copy, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronDown, Copy, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   countOverrides,
@@ -338,14 +338,27 @@ function NodeInspector({ node }: { node: ComponentNode }) {
           <details
             key={section.id}
             open={section.defaultOpen}
-            className="group"
+            className="group border-b last:border-b-0"
           >
-            <summary className="cursor-pointer select-none px-3 py-2.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground hover:text-foreground">
+            <summary className="flex cursor-pointer list-none select-none items-center justify-between gap-2 px-3 py-3 text-sm font-medium text-foreground transition-colors hover:bg-muted/60 [&::-webkit-details-marker]:hidden">
               {section.title}
+              <ChevronDown
+                className="size-4 text-muted-foreground transition-transform duration-200 group-open:rotate-180"
+                aria-hidden="true"
+              />
             </summary>
-            <div className="space-y-3 px-3 pb-4">
+            <div className="grid grid-cols-2 gap-x-3 gap-y-3.5 px-3 pb-4">
               {fields.map((field) => (
-                <StyleField key={field.property} node={node} field={field} />
+                <div
+                  key={field.property}
+                  className={
+                    field.kind === "color" || field.kind === "image"
+                      ? "col-span-2"
+                      : undefined
+                  }
+                >
+                  <StyleField node={node} field={field} />
+                </div>
               ))}
             </div>
           </details>
