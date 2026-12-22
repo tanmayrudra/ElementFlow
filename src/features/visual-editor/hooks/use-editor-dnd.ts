@@ -14,7 +14,12 @@ import {
   type DragPayload,
 } from "@/core/editor/commands";
 import { findNode } from "@/core/editor/tree-operations";
-import { getDropPosition, hitTest } from "../canvas/hit-test";
+import {
+  childBoxes,
+  getDropPosition,
+  hitTest,
+  insertionPoint,
+} from "../canvas/hit-test";
 import { useEditorStoreApi } from "../store/editor-store-context";
 import type { ActiveDrag, DropIndicator } from "../store/editor.store";
 
@@ -95,26 +100,42 @@ export function useEditorDnd() {
 
     let next: DropIndicator | null = null;
     if (hit && target) {
-      const position = getDropPosition(hit, pointer.y, {
+      let position = getDropPosition(hit, pointer.y, {
         isContainer: isContainer(target),
         isRoot: target.id === root.id,
       });
-      const placement = resolveDrop(
-        root,
-        target.id,
-        position,
-        activeDrag.payload,
-      );
+      let anchor = {
+        id: target.id,
+        rect: {
+          left: hit.rect.left,
+          top: hit.rect.top,
+          width: hit.rect.width,
+          height: hit.rect.height,
+        },
+      };
+
+      // Empty space inside a container (padding or a gap between children):
+      // insert beside the nearest child, not at the end of the container.
+      if (position === "inside" && hit.surface === "canvas" && target.children.length > 0) {
+        const boxes = childBoxes(target.children.map((child) => child.id));
+        const point = insertionPoint(boxes, pointer.x, pointer.y);
+        if (point) {
+          position = point.position;
+          anchor = { id: point.child.id, rect: point.child.rect };
+        }
+      }
+
+      const placement = resolveDrop(root, anchor.id, position, activeDrag.payload);
       if (placement) {
         next = {
-          targetId: target.id,
+          targetId: anchor.id,
           position,
           placement,
           rect: {
-            left: hit.rect.left,
-            top: hit.rect.top,
-            width: hit.rect.width,
-            height: hit.rect.height,
+            left: anchor.rect.left,
+            top: anchor.rect.top,
+            width: anchor.rect.width,
+            height: anchor.rect.height,
           },
         };
       }

@@ -88,3 +88,59 @@ export function getDropPosition(
   if (y > top + height - band) return "after";
   return "inside";
 }
+
+export interface ChildBox {
+  id: string;
+  rect: { left: number; top: number; width: number; height: number };
+}
+
+/**
+ * Where a drop lands among a container's children, when the pointer is in the
+ * container's empty space (its padding or the gap between children). Children
+ * laid out in a row are compared by x, stacked children by y. The answer is
+ * the child to insert before, or the last child to insert after.
+ */
+export function insertionPoint(
+  boxes: readonly ChildBox[],
+  x: number,
+  y: number,
+): { child: ChildBox; position: "before" | "after" } | null {
+  if (boxes.length === 0) return null;
+  const sameRow = (a: ChildBox, b: ChildBox) =>
+    a.rect.top < b.rect.top + b.rect.height && b.rect.top < a.rect.top + a.rect.height;
+  const horizontal =
+    boxes.length > 1 && boxes.slice(1).every((box, i) => sameRow(boxes[i], box));
+
+  const pointer = horizontal ? x : y;
+  const centre = (box: ChildBox) =>
+    horizontal
+      ? box.rect.left + box.rect.width / 2
+      : box.rect.top + box.rect.height / 2;
+
+  for (const box of boxes) {
+    if (pointer < centre(box)) return { child: box, position: "before" };
+  }
+  return { child: boxes[boxes.length - 1], position: "after" };
+}
+
+/** On-screen boxes for the given canvas nodes, in the order given. Hidden ones are skipped. */
+export function childBoxes(ids: readonly string[]): ChildBox[] {
+  const surface = document.querySelector<HTMLElement>(
+    SURFACE_SELECTORS.canvas.surface,
+  );
+  if (!surface) return [];
+  const boxes: ChildBox[] = [];
+  for (const id of ids) {
+    const element = surface.querySelector<HTMLElement>(
+      `[${SURFACE_SELECTORS.canvas.idAttr}="${CSS.escape(id)}"]`,
+    );
+    if (!element) continue;
+    const rect = element.getBoundingClientRect();
+    if (rect.width === 0 && rect.height === 0) continue;
+    boxes.push({
+      id,
+      rect: { left: rect.left, top: rect.top, width: rect.width, height: rect.height },
+    });
+  }
+  return boxes;
+}
