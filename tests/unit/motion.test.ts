@@ -37,9 +37,15 @@ describe("animation presets", () => {
 });
 
 describe("effects and motion section", () => {
-  it("is hidden for section, container and flex", () => {
+  it("hides animation and transitions for section, container and flex", () => {
     for (const type of ["section", "container", "flex"] as const) {
-      expect(field("transform").when!({ type, display: undefined })).toBe(false);
+      expect(field("animation").when!({ type, display: undefined })).toBe(false);
+    }
+  });
+
+  it("shows transform for every element, including section, container and flex", () => {
+    for (const type of ["section", "container", "flex", "button", "card"] as const) {
+      expect(field("transform").when).toBeUndefined();
     }
   });
 

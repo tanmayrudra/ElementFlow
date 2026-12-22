@@ -327,14 +327,12 @@ export const STYLE_SECTIONS: readonly StyleSectionConfig[] = [
         label: "Transform",
         kind: "text",
         placeholder: "translateY(-4px) scale(1.02)",
-        when: isNotLayoutContainer,
       },
       {
         property: "transformOrigin",
         label: "Transform origin",
         kind: "text",
         placeholder: "center",
-        when: isNotLayoutContainer,
       },
       {
         property: "filter",
