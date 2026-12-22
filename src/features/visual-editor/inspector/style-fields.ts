@@ -1,3 +1,15 @@
+import type { LucideIcon } from "lucide-react";
+import {
+  ALargeSmall,
+  AlignLeft,
+  Bold,
+  CaseUpper,
+  Italic,
+  MoveVertical,
+  Spline,
+  Type,
+  Underline,
+} from "lucide-react";
 import type { NodeType } from "@/core/schema/node-types";
 import type { StyleProperty } from "@/core/schema/style-properties";
 
@@ -10,7 +22,9 @@ export interface StyleFieldContext {
 export interface StyleFieldConfig {
   property: StyleProperty;
   label: string;
-  kind: "text" | "select" | "color" | "image";
+  kind: "text" | "select" | "color" | "image" | "font";
+  /** Icon shown before the label. */
+  icon?: LucideIcon;
   options?: readonly string[];
   placeholder?: string;
   /** Hide the field unless this returns true. */
@@ -179,44 +193,64 @@ export const STYLE_SECTIONS: readonly StyleSectionConfig[] = [
       {
         property: "fontFamily",
         label: "Font family",
-        kind: "text",
-        placeholder: "inherit",
+        kind: "font",
+        icon: Type,
       },
       {
         property: "fontSize",
         label: "Font size",
         kind: "text",
         placeholder: "16px",
+        icon: ALargeSmall,
       },
       {
         property: "fontWeight",
         label: "Weight",
         kind: "select",
-        options: ["400", "500", "600", "700"],
+        options: ["300", "400", "500", "600", "700", "800"],
+        icon: Bold,
+      },
+      {
+        property: "fontStyle",
+        label: "Style",
+        kind: "select",
+        options: ["normal", "italic", "oblique"],
+        icon: Italic,
       },
       {
         property: "lineHeight",
         label: "Line height",
         kind: "text",
         placeholder: "1.5",
+        icon: MoveVertical,
       },
       {
         property: "letterSpacing",
         label: "Letter spacing",
         kind: "text",
         placeholder: "0",
+        icon: Spline,
       },
       {
         property: "textAlign",
         label: "Align",
         kind: "select",
         options: ["left", "center", "right", "justify"],
+        icon: AlignLeft,
+      },
+      {
+        property: "textTransform",
+        label: "Transform",
+        kind: "select",
+        options: ["none", "uppercase", "lowercase", "capitalize"],
+        icon: CaseUpper,
       },
       {
         property: "textDecoration",
         label: "Decoration",
         kind: "select",
         options: ["none", "underline", "line-through"],
+        icon: Underline,
       },
     ],
   },

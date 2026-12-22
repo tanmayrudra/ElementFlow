@@ -17,6 +17,8 @@ interface ShellProps {
   error?: string | null;
   /** True when this value is set on the active (non-desktop) breakpoint layer. */
   overridden?: boolean;
+  /** Small icon shown before the label (typography and other grouped controls). */
+  icon?: ReactNode;
   children: ReactNode;
 }
 
@@ -26,11 +28,13 @@ function FieldShell({
   hint,
   error,
   overridden,
+  icon,
   children,
 }: ShellProps) {
   return (
     <div className="space-y-1">
       <Label htmlFor={id} className="flex items-center gap-1.5 text-xs">
+        {icon}
         {label}
         {overridden ? (
           <>
@@ -79,6 +83,7 @@ export function TextField({
   id,
   label,
   hint,
+  icon,
   overridden,
   value,
   placeholder,
@@ -115,6 +120,7 @@ export function TextField({
       hint={hint}
       error={error}
       overridden={overridden}
+      icon={icon}
     >
       {multiline ? (
         <Textarea
@@ -145,6 +151,7 @@ export function SelectField({
   id,
   label,
   hint,
+  icon,
   overridden,
   value,
   options,
@@ -162,6 +169,7 @@ export function SelectField({
       hint={hint}
       error={error}
       overridden={overridden}
+      icon={icon}
     >
       <Select
         id={id}
@@ -244,6 +252,7 @@ export function ColorField({
   id,
   label,
   hint,
+  icon,
   overridden,
   value,
   effective,
@@ -267,6 +276,7 @@ export function ColorField({
       hint={hint}
       error={error}
       overridden={overridden}
+      icon={icon}
     >
       <div className="flex items-center gap-2">
         <input
@@ -295,6 +305,94 @@ export function ColorField({
           }}
         />
       </div>
+    </FieldShell>
+  );
+}
+
+/**
+ * Font stacks available without loading anything. Each stack ends in a
+ * generic family, so a missing font falls back to something readable.
+ */
+export const FONT_FAMILIES: readonly { label: string; value: string }[] = [
+  { label: "System sans", value: "system-ui, sans-serif" },
+  { label: "Arial", value: "Arial, Helvetica, sans-serif" },
+  { label: "Verdana", value: "Verdana, Geneva, sans-serif" },
+  { label: "Trebuchet", value: "'Trebuchet MS', sans-serif" },
+  { label: "Georgia (serif)", value: "Georgia, 'Times New Roman', serif" },
+  { label: "Palatino (serif)", value: "'Palatino Linotype', Palatino, serif" },
+  { label: "Monospace", value: "ui-monospace, SFMono-Regular, Menlo, monospace" },
+  { label: "Courier", value: "'Courier New', Courier, monospace" },
+];
+
+const CUSTOM_FONT = "__custom__";
+
+/**
+ * Font family: a predefined stack, or a custom family the user types. A custom
+ * family is only used if it is installed on the reader's device or loaded by
+ * the site; the editor does not download fonts.
+ */
+export function FontFamilyField({
+  id,
+  label,
+  icon,
+  hint,
+  overridden,
+  value,
+  onCommit,
+}: Omit<ShellProps, "children" | "error"> & {
+  value: string;
+  onCommit: Commit<string>;
+}) {
+  const preset = FONT_FAMILIES.find((font) => font.value === value);
+  const [customMode, setCustomMode] = useState(value !== "" && !preset);
+  const [error, setError] = useState<string | null>(null);
+  const selectValue = customMode ? CUSTOM_FONT : (preset?.value ?? "");
+
+  const apply = (next: string) => {
+    const result = onCommit(next);
+    setError(result.ok ? null : result.error);
+  };
+
+  return (
+    <FieldShell
+      id={id}
+      label={label}
+      hint={hint}
+      error={error}
+      overridden={overridden}
+      icon={icon}
+    >
+      <Select
+        id={id}
+        className="h-8"
+        value={selectValue}
+        onChange={(event) => {
+          const next = event.target.value;
+          if (next === CUSTOM_FONT) {
+            setCustomMode(true);
+            return;
+          }
+          setCustomMode(false);
+          apply(next);
+        }}
+      >
+        <option value="">Inherit</option>
+        {FONT_FAMILIES.map((font) => (
+          <option key={font.value} value={font.value}>
+            {font.label}
+          </option>
+        ))}
+        <option value={CUSTOM_FONT}>Custom font…</option>
+      </Select>
+      {customMode ? (
+        <Input
+          aria-label={`${label}, custom font`}
+          className="h-8"
+          placeholder="e.g. 'Playfair Display', serif"
+          value={value}
+          onChange={(event) => apply(event.target.value)}
+        />
+      ) : null}
     </FieldShell>
   );
 }

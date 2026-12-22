@@ -13,6 +13,7 @@ import type { StyleProperty, StyleValue } from "@/core/schema/style-properties";
 import {
   CheckboxField,
   ColorField,
+  FontFamilyField,
   SelectField,
   TextField,
 } from "../inspector/field-controls";
@@ -159,11 +160,29 @@ function StyleField({
       styles: { [field.property]: toStyleValue(field.property, raw) },
     });
 
+  const FieldIcon = field.icon;
+  const icon = FieldIcon ? (
+    <FieldIcon aria-hidden="true" className="size-3.5 text-muted-foreground" />
+  ) : undefined;
+
+  if (field.kind === "font") {
+    return (
+      <FontFamilyField
+        id={id}
+        label={field.label}
+        icon={icon}
+        value={value}
+        overridden={overridden}
+        onCommit={commit}
+      />
+    );
+  }
   if (field.kind === "select") {
     return (
       <SelectField
         id={id}
         label={field.label}
+        icon={icon}
         value={value}
         options={field.options ?? []}
         emptyLabel={inherited ? `Default (${inherited})` : "Default"}
@@ -177,6 +196,7 @@ function StyleField({
       <ColorField
         id={id}
         label={field.label}
+        icon={icon}
         value={value}
         effective={inherited}
         overridden={overridden}
@@ -199,6 +219,7 @@ function StyleField({
     <TextField
       id={id}
       label={field.label}
+      icon={icon}
       value={value}
       placeholder={inherited ?? field.placeholder}
       overridden={overridden}
