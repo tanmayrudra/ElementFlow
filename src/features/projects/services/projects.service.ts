@@ -1,4 +1,5 @@
-import type { ActivityItem, Project } from "../types";
+import type { Framework } from "@/core/schema/framework";
+import type { ActivityItem, Project, ProjectStatus } from "../types";
 import { SAMPLE_ACTIVITY, SAMPLE_PROJECTS } from "./sample-data";
 
 /**
@@ -39,4 +40,33 @@ export async function getProjectStats(): Promise<ProjectStats> {
     totalComponents: projects.reduce((sum, p) => sum + p.componentCount, 0),
     exportTargets: new Set(projects.flatMap((p) => p.frameworks)).size,
   };
+}
+
+export interface DashboardBreakdown {
+  statusCounts: Record<ProjectStatus, number>;
+  /** Export targets across non-archived projects, most used first. */
+  frameworkCounts: { framework: Framework; count: number }[];
+}
+
+export async function getDashboardBreakdown(): Promise<DashboardBreakdown> {
+  const statusCounts: Record<ProjectStatus, number> = {
+    draft: 0,
+    active: 0,
+    archived: 0,
+  };
+  const frameworkTally = new Map<Framework, number>();
+
+  for (const project of SAMPLE_PROJECTS) {
+    statusCounts[project.status] += 1;
+    if (project.status === "archived") continue;
+    for (const framework of project.frameworks) {
+      frameworkTally.set(framework, (frameworkTally.get(framework) ?? 0) + 1);
+    }
+  }
+
+  const frameworkCounts = [...frameworkTally.entries()]
+    .map(([framework, count]) => ({ framework, count }))
+    .sort((a, b) => b.count - a.count);
+
+  return { statusCounts, frameworkCounts };
 }
