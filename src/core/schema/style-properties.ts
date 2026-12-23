@@ -68,6 +68,7 @@ export const STYLE_PROPERTIES = [
   "color",
   "backgroundColor",
   "backgroundImage",
+  "backgroundGradient",
   "outlineColor",
   "accentColor",
   "caretColor",
@@ -118,9 +119,32 @@ export type StyleMap = Partial<Record<StyleProperty, StyleValue>>;
 const UNSAFE_VALUE =
   /[;{}<>\\]|url\s*\(|expression\s*\(|javascript:|@import|\/\*/i;
 
+/** Every "(" is closed by a later ")", so the value cannot break the CSS around it. */
+export function hasBalancedParentheses(value: string): boolean {
+  let depth = 0;
+  for (const char of value) {
+    if (char === "(") depth += 1;
+    else if (char === ")") {
+      depth -= 1;
+      if (depth < 0) return false;
+    }
+  }
+  return depth === 0;
+}
+
 export function isSafeStyleValue(value: StyleValue): boolean {
   if (typeof value === "number") return Number.isFinite(value);
   return value.length > 0 && value.length <= 200 && !UNSAFE_VALUE.test(value);
+}
+
+/**
+ * A value that is safe and also well formed enough to write into CSS. Used on
+ * input and at export. Stored documents are read with isSafeStyleValue alone,
+ * so one bad value cannot make the whole workspace unreadable.
+ */
+export function isWellFormedStyleValue(value: StyleValue): boolean {
+  if (!isSafeStyleValue(value)) return false;
+  return typeof value === "number" || hasBalancedParentheses(value);
 }
 
 /**

@@ -6,6 +6,7 @@ import {
   resolveInsertPlacement,
   resolveSiblingMove,
   setBreakpointWidth as applyBreakpointWidth,
+  applyCopiedStyles,
   type DragPayload,
   type DropPosition,
   type NodeChange,
@@ -33,7 +34,7 @@ import {
 } from "@/core/editor/tree-operations";
 import type { Breakpoint } from "@/core/schema/breakpoint";
 import type { ComponentDocument } from "@/core/schema/component.schema";
-import type { ComponentNode } from "@/core/schema/node.schema";
+import type { ComponentNode, NodeStyles } from "@/core/schema/node.schema";
 import { NODE_DEFINITIONS, type NodeType } from "@/core/schema/node-types";
 import {
   isElementAllowed,
@@ -84,6 +85,8 @@ export interface EditorState {
   breakpoint: Breakpoint;
   /** Last element copied in this session. Not saved, not part of undo history. */
   clipboard: ComponentNode | null;
+  /** Styles copied with "Copy style", for applying to another element. */
+  styleClipboard: NodeStyles | null;
 
   activeDrag: ActiveDrag | null;
   dropIndicator: DropIndicator | null;
@@ -106,6 +109,10 @@ export interface EditorActions {
   duplicateNode(id: string): ActionResult;
   /** Remember an element (and its subtree) for pasting. The root cannot be copied. */
   copyNode(id: string): ActionResult;
+  /** Remember an element's styles (every breakpoint) for pasting onto another element. */
+  copyStyle(id: string): ActionResult;
+  /** Apply the copied styles to an element. Existing declarations it does not set are kept. */
+  pasteStyle(id: string): ActionResult;
   /** Paste the copied element as the next sibling of `anchorId` (or last child of the root). */
   pasteNode(anchorId: string): ActionResult;
   moveNode(id: string, placement: Placement): ActionResult;
@@ -196,6 +203,7 @@ export function createEditorStore(
       hoveredNodeId: null,
       breakpoint: "desktop",
       clipboard: null,
+      styleClipboard: null,
       activeDrag: null,
       dropIndicator: null,
 
@@ -328,6 +336,22 @@ export function createEditorStore(
         const node = findNode(history.present.root, id);
         if (!node) return FAILED("That element no longer exists.");
         set({ clipboard: structuredClone(node) });
+        return { ok: true, nodeId: id };
+      },
+
+      copyStyle: (id) => {
+        const node = findNode(get().history.present.root, id);
+        if (!node) return FAILED("That element no longer exists.");
+        set({ styleClipboard: structuredClone(node.styles) });
+        return { ok: true, nodeId: id };
+      },
+
+      pasteStyle: (id) => {
+        const { history, styleClipboard } = get();
+        if (!styleClipboard) return FAILED("No style has been copied yet.");
+        const result = applyCopiedStyles(history.present, id, styleClipboard);
+        if (!result.ok) return FAILED(result.error);
+        commit(result.value);
         return { ok: true, nodeId: id };
       },
 

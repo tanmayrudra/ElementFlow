@@ -4,13 +4,15 @@ import type { ComponentNode } from "../schema/node.schema";
 import {
   UNITLESS_STYLE_PROPERTIES,
   backgroundImageCss,
-  isSafeStyleValue,
+  isWellFormedStyleValue,
   type StyleMap,
   type StyleProperty,
   type StyleValue,
 } from "../schema/style-properties";
 import { resolveTokenReferences } from "../renderer/style-resolver";
 import { animationNamesIn, keyframesCss } from "../schema/motion";
+import { customDeclarationsCss, parseCustomCss } from "../schema/custom-css";
+import { gradientCss } from "../schema/gradient";
 
 /**
  * Deterministic class name for a node. Node ids are restricted to
@@ -28,6 +30,10 @@ function toDeclarations(
   document: ComponentDocument,
 ): string[] {
   const out: string[] = [];
+  // A valid gradient replaces the background image (both use background-image).
+  const gradient = styles?.backgroundGradient
+    ? gradientCss(String(styles.backgroundGradient))
+    : null;
   for (const [property, raw] of Object.entries(styles ?? {}) as [
     StyleProperty,
     StyleValue,
@@ -35,8 +41,13 @@ function toDeclarations(
     const value = resolveTokenReferences(raw, document.tokens);
     // Defence in depth: values were validated on input, but token values and
     // hand-built documents also end up in generated CSS.
-    if (!isSafeStyleValue(value)) continue;
+    if (!isWellFormedStyleValue(value)) continue;
+    if (property === "backgroundGradient") {
+      if (gradient) out.push(`background-image: ${gradient};`);
+      continue;
+    }
     if (property === "backgroundImage") {
+      if (gradient) continue;
       const image = backgroundImageCss(String(value));
       if (image) out.push(`${kebab(property)}: ${image};`);
       continue;
@@ -83,7 +94,9 @@ export function generateResponsiveCss(document: ComponentDocument): string {
   const blocks: string[] = [];
 
   const base = nodes.flatMap((node) => {
-    const declarations = toDeclarations(node.styles.base, document);
+    const parsed = parseCustomCss(node.styles.custom ?? "");
+    const custom = parsed.ok ? customDeclarationsCss(parsed.declarations) : [];
+    const declarations = [...toDeclarations(node.styles.base, document), ...custom];
     return declarations.length > 0
       ? [rule(`.${nodeClassName(node.id)}`, declarations, "")]
       : [];

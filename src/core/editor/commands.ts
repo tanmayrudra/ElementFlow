@@ -1,6 +1,7 @@
 import type { Breakpoint } from "../schema/breakpoint";
 import type { ComponentDocument } from "../schema/component.schema";
-import type { ComponentNode } from "../schema/node.schema";
+import type { StyleMap } from "../schema/style-properties";
+import type { ComponentNode, NodeStyles } from "../schema/node.schema";
 import {
   NODE_DEFINITIONS,
   isNodeType,
@@ -8,17 +9,20 @@ import {
 } from "../schema/node-types";
 import {
   isSafeBackgroundImage,
-  isSafeStyleValue,
+  isWellFormedStyleValue,
   stylePropertySchema,
   type StyleProperty,
   type StyleValue,
 } from "../schema/style-properties";
 import { findUnknownTokenReference } from "../schema/tokens.schema";
+import { parseCustomCss } from "../schema/custom-css";
+import { gradientCss } from "../schema/gradient";
 import {
   findNode,
   findParent,
   setNodeName,
   setNodeProps,
+  setNodeCustomCss,
   setNodeStyles,
 } from "./tree-operations";
 
@@ -45,6 +49,8 @@ export function isContainer(node: ComponentNode): boolean {
 export interface NodeChange {
   /** Layer name; null or blank removes it. */
   name?: string | null;
+  /** Custom CSS declarations; null or blank removes them. */
+  customCss?: string | null;
   /** Props to merge; an `undefined` value removes the prop. */
   props?: Record<string, unknown>;
   /** Style declarations for the active breakpoint; null removes one. */
@@ -57,6 +63,31 @@ const MAX_NAME_LENGTH = 80;
  * Validate and apply a change to one node. Nothing is applied unless the whole
  * change is valid, so the document can never enter an invalid state.
  */
+/**
+ * Apply a copied set of styles to one node, one breakpoint layer at a time.
+ * Each declaration goes through the same checks as a normal edit. Existing
+ * declarations the copy does not mention are kept.
+ */
+export function applyCopiedStyles(
+  document: ComponentDocument,
+  id: string,
+  source: NodeStyles,
+): CommandResult<ComponentDocument> {
+  const layers: [Breakpoint, StyleMap | undefined][] = [
+    ["desktop", source.base],
+    ["tablet", source.responsive?.tablet],
+    ["mobile", source.responsive?.mobile],
+  ];
+  let current = document;
+  for (const [breakpoint, map] of layers) {
+    if (!map || Object.keys(map).length === 0) continue;
+    const result = applyNodeChange(current, id, { styles: map }, breakpoint);
+    if (!result.ok) return result;
+    current = result.value;
+  }
+  return { ok: true, value: current };
+}
+
 export function applyNodeChange(
   document: ComponentDocument,
   id: string,
@@ -102,8 +133,14 @@ export function applyNodeChange(
         };
       }
       if (value === null || value === undefined) continue;
-      if (!isSafeStyleValue(value)) {
+      if (!isWellFormedStyleValue(value)) {
         return { ok: false, error: `Invalid value for ${property}.` };
+      }
+      if (property === "backgroundGradient" && !gradientCss(String(value))) {
+        return {
+          ok: false,
+          error: "The gradient must be a linear or radial gradient between two hex colours.",
+        };
       }
       if (property === "backgroundImage" && !isSafeBackgroundImage(String(value))) {
         return {
@@ -118,6 +155,13 @@ export function applyNodeChange(
       }
     }
     root = setNodeStyles(root, id, breakpoint, change.styles);
+  }
+
+  if (change.customCss !== undefined) {
+    const text = change.customCss?.trim() ?? "";
+    const parsed = parseCustomCss(text);
+    if (!parsed.ok) return { ok: false, error: parsed.error };
+    root = setNodeCustomCss(root, id, text || null);
   }
 
   return { ok: true, value: { ...document, root } };

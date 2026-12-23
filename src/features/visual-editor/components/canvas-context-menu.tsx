@@ -13,6 +13,8 @@ import {
   ClipboardPaste,
   Copy,
   CopyPlus,
+  Paintbrush,
+  PaintRoller,
   Trash2,
   type LucideIcon,
 } from "lucide-react";
@@ -55,6 +57,7 @@ export function CanvasContextMenu({ x, y, nodeId, onClose }: CanvasContextMenuPr
   const toast = useToast();
   const rootId = useEditorStore((s) => s.history.present.root.id);
   const hasClipboard = useEditorStore((s) => s.clipboard !== null);
+  const hasStyleClipboard = useEditorStore((s) => s.styleClipboard !== null);
   const menuRef = useRef<HTMLDivElement>(null);
   const isRoot = nodeId === rootId;
 
@@ -74,6 +77,22 @@ export function CanvasContextMenu({ x, y, nodeId, onClose }: CanvasContextMenuPr
       disabled: !hasClipboard,
       run: () => store.getState().pasteNode(nodeId),
       done: "Element pasted",
+    },
+    {
+      key: "copy-style",
+      label: "Copy style",
+      icon: Paintbrush,
+      disabled: false,
+      run: () => store.getState().copyStyle(nodeId),
+      done: "Style copied",
+    },
+    {
+      key: "paste-style",
+      label: "Paste style",
+      icon: PaintRoller,
+      disabled: !hasStyleClipboard,
+      run: () => store.getState().pasteStyle(nodeId),
+      done: "Style applied",
     },
     {
       key: "duplicate",

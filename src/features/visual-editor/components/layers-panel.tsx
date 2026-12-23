@@ -8,9 +8,11 @@ import {
   useRef,
   useState,
   type KeyboardEvent,
+  type MouseEvent as ReactMouseEvent,
 } from "react";
 import { useDraggable } from "@dnd-kit/core";
 import { ChevronDown, ChevronRight, Plus, Smartphone, Tablet } from "lucide-react";
+import { CanvasContextMenu, type CanvasMenuTarget } from "./canvas-context-menu";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import { useToast } from "@/components/ui/toast";
@@ -66,6 +68,7 @@ interface LayerRowProps {
   onSelect: (id: string) => void;
   onToggle: (id: string) => void;
   onKeyDown: (event: KeyboardEvent<HTMLDivElement>, row: Row) => void;
+  onContextMenu: (event: ReactMouseEvent, id: string) => void;
 }
 
 function LayerRow({
@@ -78,6 +81,7 @@ function LayerRow({
   onSelect,
   onToggle,
   onKeyDown,
+  onContextMenu,
 }: LayerRowProps) {
   const { node, depth } = row;
   const Icon = NODE_ICONS[node.type];
@@ -106,6 +110,7 @@ function LayerRow({
       tabIndex={focusable ? 0 : -1}
       onClick={() => onSelect(node.id)}
       onKeyDown={(event) => onKeyDown(event, row)}
+      onContextMenu={(event) => onContextMenu(event, node.id)}
       className={cn(
         "flex h-8 cursor-default items-center gap-1 rounded-md pr-2 text-sm",
         selected
@@ -218,6 +223,7 @@ export function LayersPanel() {
   const selectedId = useEditorStore((s) => s.selectedNodeId);
   const selectNode = useEditorStore((s) => s.selectNode);
   const treeRef = useRef<HTMLDivElement>(null);
+  const [menu, setMenu] = useState<CanvasMenuTarget | null>(null);
   const [collapsedIds, setCollapsedIds] = useState<ReadonlySet<string>>(
     new Set(),
   );
@@ -327,9 +333,22 @@ export function LayersPanel() {
             onSelect={selectNode}
             onToggle={toggle}
             onKeyDown={onKeyDown}
+            onContextMenu={(event, id) => {
+              // Right-clicking a layer selects it and opens the same actions as the canvas: copy, paste, duplicate and so on.
+              event.preventDefault();
+              selectNode(id);
+              setMenu({ x: event.clientX, y: event.clientY, nodeId: id });
+            }}
           />
         ))}
       </div>
+      {menu ? (
+        <CanvasContextMenu
+          key={`${menu.nodeId}:${menu.x}:${menu.y}`}
+          {...menu}
+          onClose={() => setMenu(null)}
+        />
+      ) : null}
     </div>
   );
 }

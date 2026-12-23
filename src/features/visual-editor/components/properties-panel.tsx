@@ -1,5 +1,8 @@
 "use client";
 
+import { useState } from "react";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/input";
 import { ArrowDown, ArrowUp, ChevronDown, Copy, Trash2 } from "lucide-react";
 import { TransformField } from "../inspector/transform-field";
 import { Button } from "@/components/ui/button";
@@ -21,6 +24,8 @@ import {
   TextField,
 } from "../inspector/field-controls";
 import { BackgroundImageField } from "../inspector/background-image-field";
+import { BoxField } from "../inspector/box-field";
+import { GradientField } from "../inspector/gradient-field";
 import { IconPickerField } from "../inspector/icon-picker-field";
 import { ImageSourceField } from "../inspector/image-source-field";
 import { PROP_FIELDS, type PropFieldConfig } from "../inspector/prop-fields";
@@ -186,6 +191,29 @@ function StyleField({
         id={id}
         label={field.label}
         icon={icon}
+        value={value}
+        overridden={overridden}
+        onCommit={commit}
+      />
+    );
+  }
+  if (field.kind === "box") {
+    return (
+      <BoxField
+        id={id}
+        label={field.label}
+        value={value}
+        overridden={overridden}
+        placeholder={field.placeholder ?? "0"}
+        onCommit={commit}
+      />
+    );
+  }
+  if (field.kind === "gradient") {
+    return (
+      <GradientField
+        id={id}
+        label={field.label}
         value={value}
         overridden={overridden}
         onCommit={commit}
@@ -430,6 +458,8 @@ function NodeInspector({ node }: { node: ComponentNode }) {
                     field.kind === "image" ||
                     field.kind === "size" ||
                     field.kind === "transform" ||
+                    field.kind === "gradient" ||
+                    field.kind === "box" ||
                     field.kind === "icons"
                       ? "col-span-2"
                       : undefined
@@ -442,7 +472,64 @@ function NodeInspector({ node }: { node: ComponentNode }) {
           </details>
         );
       })}
+      <CustomCssSection key={node.id} node={node} />
     </div>
+  );
+}
+
+/** Free-form declarations for this element, checked before they are applied. */
+function CustomCssSection({ node }: { node: ComponentNode }) {
+  const updateNode = useEditorStore((s) => s.updateNode);
+  const stored = node.styles.custom ?? "";
+  const [text, setText] = useState(stored);
+  const [error, setError] = useState<string | null>(null);
+
+  const apply = () => {
+    if (text.trim() === stored.trim()) return;
+    const result = updateNode(node.id, { customCss: text });
+    setError(result.ok ? null : result.error);
+  };
+
+  return (
+    <details className="group border-b last:border-b-0">
+      <summary className="flex cursor-pointer list-none select-none items-center justify-between gap-2 px-3 py-3 text-sm font-medium text-foreground transition-colors hover:bg-muted/60 [&::-webkit-details-marker]:hidden">
+        Custom CSS
+        <ChevronDown
+          className="size-4 text-muted-foreground transition-transform duration-200 group-open:rotate-180"
+          aria-hidden="true"
+        />
+      </summary>
+      <div className="space-y-2 px-3 pb-4">
+        <Label htmlFor={`custom-css-${node.id}`} className="text-xs text-muted-foreground">
+          Declarations for this element only, one per line. Example: transition: all 0.2s;
+        </Label>
+        <Textarea
+          id={`custom-css-${node.id}`}
+          rows={5}
+          spellCheck={false}
+          className="font-mono text-xs"
+          placeholder={"outline: 2px dashed #4f46e5;\nbox-shadow: 0 4px 12px rgb(0 0 0 / 0.1);"}
+          value={text}
+          onChange={(event) => {
+            setText(event.target.value);
+            setError(null);
+          }}
+          onBlur={apply}
+          onKeyDown={(event) => {
+            if ((event.metaKey || event.ctrlKey) && event.key === "Enter") apply();
+          }}
+        />
+        {error ? (
+          <p role="alert" className="text-xs text-destructive">
+            {error}
+          </p>
+        ) : (
+          <p className="text-xs text-muted-foreground">
+            Applied when you leave the box or press Ctrl+Enter. Selectors, url() and other at-rules are not allowed.
+          </p>
+        )}
+      </div>
+    </details>
   );
 }
 

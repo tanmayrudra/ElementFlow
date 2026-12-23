@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { OverrideBreakpoint } from "./breakpoint";
 import { NODE_DEFINITIONS, NODE_TYPES, type NodeType } from "./node-types";
+import { parseCustomCss, CUSTOM_CSS_MAX_LENGTH } from "./custom-css";
 import { styleMapSchema, type StyleMap } from "./style-properties";
 
 export const NODE_ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
@@ -10,6 +11,8 @@ export interface NodeStyles {
   base: StyleMap;
   /** Overrides applied at tablet and below (tablet), mobile and below (mobile). */
   responsive?: Partial<Record<OverrideBreakpoint, StyleMap>>;
+  /** User-written declarations applied to this element (see custom-css.ts). */
+  custom?: string;
 }
 
 export interface ComponentNode {
@@ -23,6 +26,11 @@ export interface ComponentNode {
 
 const nodeStylesSchema = z.strictObject({
   base: styleMapSchema,
+  custom: z
+    .string()
+    .max(CUSTOM_CSS_MAX_LENGTH)
+    .refine((text) => parseCustomCss(text).ok, "Invalid custom CSS.")
+    .optional(),
   responsive: z
     .strictObject({
       tablet: styleMapSchema.optional(),

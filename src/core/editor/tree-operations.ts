@@ -236,6 +236,20 @@ export function setNodeProps(
   });
 }
 
+/** Set or clear (null) the custom CSS text of one element. */
+export function setNodeCustomCss(
+  root: ComponentNode,
+  id: string,
+  text: string | null,
+): ComponentNode {
+  return updateNode(root, id, (node) => {
+    const styles = { ...node.styles };
+    if (text) styles.custom = text;
+    else delete styles.custom;
+    return { ...node, styles };
+  });
+}
+
 /**
  * Merge style declarations into one breakpoint layer. A `null` value removes
  * the declaration, restoring inheritance from the layer below.

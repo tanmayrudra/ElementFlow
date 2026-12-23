@@ -1,3 +1,5 @@
+import { gradientCss } from "../schema/gradient";
+import { customDeclarationsStyle, parseCustomCss } from "../schema/custom-css";
 import type { CSSProperties } from "react";
 import { mergeResponsiveStyles } from "../responsive/responsive-styles";
 import type { Breakpoint } from "../schema/breakpoint";
@@ -40,15 +42,25 @@ export function resolveNodeStyle(
 ): CSSProperties {
   const merged = mergeResponsiveStyles(node.styles, breakpoint);
   const resolved: Record<string, StyleValue> = {};
+  // A valid gradient replaces the background image (both use background-image).
+  const gradient = merged.backgroundGradient
+    ? gradientCss(String(merged.backgroundGradient))
+    : null;
   for (const [property, value] of Object.entries(merged)) {
     const resolvedValue = resolveTokenReferences(value, tokens);
+    if (property === "backgroundGradient") continue;
     if (property === "backgroundImage") {
+      if (gradient) continue;
       const image = backgroundImageCss(String(resolvedValue));
       if (image) resolved[property] = image;
       continue;
     }
     resolved[property] = resolvedValue;
   }
+  if (gradient) resolved.backgroundImage = gradient;
+  // Custom CSS is applied last, so the user's own declarations win on the canvas.
+  const custom = parseCustomCss(node.styles.custom ?? "");
+  if (custom.ok) Object.assign(resolved, customDeclarationsStyle(custom.declarations));
   // Property names are allowlisted camelCase CSS properties (see
   // style-properties.ts) and values are validated, so this is a safe widening.
   return resolved as CSSProperties;

@@ -37,6 +37,16 @@ export function useEditorShortcuts(): void {
       } else if (mod && key === "y") {
         event.preventDefault();
         state.redo();
+      } else if (mod && key === "c") {
+        if (selected && !isRoot) {
+          event.preventDefault();
+          state.copyNode(selected);
+        }
+      } else if (mod && key === "v") {
+        if (selected && state.clipboard) {
+          event.preventDefault();
+          state.pasteNode(selected);
+        }
       } else if (mod && key === "d") {
         event.preventDefault(); // Also suppresses the browser's bookmark shortcut.
         if (selected && !isRoot) state.duplicateNode(selected);

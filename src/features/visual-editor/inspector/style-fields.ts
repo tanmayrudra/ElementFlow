@@ -36,7 +36,7 @@ export interface StyleFieldContext {
 export interface StyleFieldConfig {
   property: StyleProperty;
   label: string;
-  kind: "text" | "select" | "color" | "image" | "font" | "size" | "icons" | "transform";
+  kind: "text" | "select" | "color" | "image" | "font" | "size" | "icons" | "transform" | "gradient" | "box";
   /** Icon choices for kind "icons". */
   choices?: readonly { value: string; label: string; icon: LucideIcon }[];
   /** Icon shown before the label. */
@@ -67,7 +67,25 @@ const isGrid = ({ display }: StyleFieldContext) =>
 const isNotLayoutContainer = ({ type }: StyleFieldContext) =>
   type !== "section" && type !== "container" && type !== "flex";
 
-export const STYLE_SECTIONS: readonly StyleSectionConfig[] = [
+/** Elements that cannot show text (an image, a divider): their text and text-colour fields stay hidden. */
+const isTextual = ({ type }: StyleFieldContext) => type !== "image" && type !== "divider";
+
+const TEXT_PROPERTIES: ReadonlySet<string> = new Set([
+  "fontFamily",
+  "fontSize",
+  "fontWeight",
+  "fontStyle",
+  "lineHeight",
+  "letterSpacing",
+  "textAlign",
+  "textTransform",
+  "textDecoration",
+  "color",
+  "caretColor",
+  "accentColor",
+]);
+
+const SECTIONS: readonly StyleSectionConfig[] = [
   {
     id: "layout",
     title: "Layout",
@@ -196,13 +214,13 @@ export const STYLE_SECTIONS: readonly StyleSectionConfig[] = [
       {
         property: "margin",
         label: "Margin",
-        kind: "text",
+        kind: "box",
         placeholder: "0 auto",
       },
       {
         property: "padding",
         label: "Padding",
-        kind: "text",
+        kind: "box",
         placeholder: "16px 24px",
       },
     ],
@@ -288,6 +306,7 @@ export const STYLE_SECTIONS: readonly StyleSectionConfig[] = [
     fields: [
       { property: "color", label: "Text color", kind: "color" },
       { property: "backgroundColor", label: "Background", kind: "color" },
+      { property: "backgroundGradient", label: "Gradient", kind: "gradient" },
       { property: "backgroundImage", label: "Background image", kind: "image" },
       { property: "borderColor", label: "Border color", kind: "color" },
       { property: "outlineColor", label: "Outline color", kind: "color" },
@@ -416,6 +435,15 @@ export const STYLE_SECTIONS: readonly StyleSectionConfig[] = [
     ],
   },
 ];
+
+export const STYLE_SECTIONS: readonly StyleSectionConfig[] = SECTIONS.map((section) => ({
+  ...section,
+  fields: section.fields.map((field) =>
+    TEXT_PROPERTIES.has(field.property) && !field.when
+      ? { ...field, when: isTextual }
+      : field,
+  ),
+}));
 
 /** Properties whose numeric values are stored as numbers (unitless in CSS). */
 export const UNITLESS_PROPERTIES: ReadonlySet<StyleProperty> = new Set([
