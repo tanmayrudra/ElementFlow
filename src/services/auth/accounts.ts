@@ -25,6 +25,16 @@ export function getUserRepository(): UserRepository {
   return repository;
 }
 
+/**
+ * The environment variable named by a deployment configuration error, or null
+ * for any other error. Config errors start with the variable name.
+ */
+export function configErrorVariable(error: unknown): "POSTGRES_URL" | "COMPOFORGE_SESSION_SECRET" | null {
+  if (!(error instanceof Error)) return null;
+  const match = /^(POSTGRES_URL|COMPOFORGE_SESSION_SECRET)\b/.exec(error.message);
+  return match ? (match[1] as "POSTGRES_URL" | "COMPOFORGE_SESSION_SECRET") : null;
+}
+
 export function readCookie(header: string | null, name: string): string | undefined {
   if (!header) return undefined;
   for (const part of header.split(";")) {

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { AuthError, loginUser, parseLoginInput } from "@/services/auth/auth-service";
-import { getUserRepository } from "@/services/auth/accounts";
+import { configErrorVariable, getUserRepository } from "@/services/auth/accounts";
 import { setSessionCookie } from "@/services/auth/current-user";
 import { clientAddress, errorJson, isSameOrigin, readJsonBody } from "@/services/auth/http";
 import { limits } from "@/services/auth/limits";
@@ -41,9 +41,13 @@ export async function POST(request: Request) {
     return response;
   } catch (error) {
     if (error instanceof AuthError) return errorJson(401, error.message);
-    if (error instanceof Error && /COMPOFORGE_SESSION_SECRET|POSTGRES_URL/.test(error.message)) {
+    const configVariable = configErrorVariable(error);
+    if (configVariable) {
       console.error("auth configuration error", error);
-      return errorJson(503, "Authentication storage is not configured on this deployment.");
+      return errorJson(
+        503,
+        `${configVariable} is not set correctly on this deployment. Add it in Vercel and redeploy.`,
+      );
     }
     console.error("login failed", error);
     return errorJson(500, "Something went wrong. Try again.");
